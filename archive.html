@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title data-ja="これまでの放送記録 - ★クマのサキちゃんとゆめの森★"
+         data-zh="往期播出记录 - ★小熊纱纪与梦幻之森★">
+    これまでの放送記録 - ★クマのサキちゃんとゆめの森★
+  </title>
+  <style>
+    /* index.htmlと共通の2000年代レトロWeb風スタイル */
+    body {
+      background-color: #fff8dc;
+      background-image: radial-gradient(#f0d890 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: #4a2e1b;
+      font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 16px;
+    }
+
+    a {
+      color: #cc3300;
+      text-decoration: underline;
+    }
+    a:hover {
+      background-color: #ffeb99;
+    }
+
+    .main-table {
+      width: 720px;
+      max-width: 100%;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 3px double #d2691e;
+      border-collapse: collapse;
+    }
+
+    .header-cell {
+      background-color: #ffcc66;
+      border-bottom: 2px dashed #d2691e;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .program-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #8b2500;
+      text-shadow: 2px 2px 0px #ffffff;
+      margin: 4px 0;
+    }
+
+    .sub-title {
+      font-size: 12px;
+      color: #5c3a21;
+    }
+
+    .menu-cell {
+      width: 170px;
+      vertical-align: top;
+      background-color: #fff3d1;
+      border-right: 2px dashed #d2691e;
+      padding: 12px;
+    }
+
+    .menu-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .menu-list li {
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dotted #c99e67;
+    }
+
+    .content-cell {
+      vertical-align: top;
+      padding: 16px;
+      line-height: 1.6;
+    }
+
+    .section-box {
+      border: 1px solid #d2691e;
+      background-color: #fffdf7;
+      padding: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      background-color: #ffe0a3;
+      color: #7a2000;
+      font-weight: bold;
+      padding: 4px 8px;
+      margin: -10px -10px 10px -10px;
+      border-bottom: 1px solid #d2691e;
+    }
+
+    .new-badge {
+      color: #ff0000;
+      font-weight: bold;
+      font-size: 11px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* 放送記録テーブル用スタイル */
+    .archive-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background-color: #ffffff;
+    }
+
+    .archive-table th {
+      background-color: #f5deb3;
+      border: 1px solid #c99e67;
+      padding: 5px 4px;
+      text-align: center;
+      color: #4a2e1b;
+    }
+
+    .archive-table td {
+      border: 1px solid #d9b88c;
+      padding: 5px 6px;
+      vertical-align: middle;
+    }
+
+    .archive-table tr:nth-child(even) {
+      background-color: #fffaf0;
+    }
+
+    .status-ok {
+      color: #2e7d32;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .status-error {
+      color: #cc0000;
+      font-weight: bold;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .year-divider {
+      background-color: #ffe8b3 !important;
+      font-weight: bold;
+      color: #8b2500;
+      text-align: left !important;
+      padding-left: 8px !important;
+    }
+
+    .banner-box {
+      margin-top: 20px;
+      padding: 6px;
+      border: 1px solid #999999;
+      background-color: #f4f4f4;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .footer-cell {
+      background-color: #f5deb3;
+      border-top: 1px solid #d2691e;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<!--
+  ===================================================================
+  [アーカイブ管理ログ - 2003.09.26]
+  全124回のうち、特別ゲスト（20名）を招いた放送回の記録。
+  ※第12回、第39回、第68回、第95回、第121回の5回分については
+    マスターデータの破損により映像アーカイブが欠損しています。
+  ===================================================================
+-->
+
+<table class="main-table">
+  <tr>
+    <td colspan="2" class="header-cell">
+      <div class="sub-title"
+           data-ja="テレビ武州 深夜のおやすみ番組"
+           data-zh="武州电视台 深夜儿童秀">
+        テレビ武州 深夜のおやすみ番組
+      </div>
+      <div class="program-title"
+           data-ja="★ クマのサキちゃんとゆめの森 ★"
+           data-zh="★ 小熊纱纪与梦幻之森 ★">
+        ★ クマのサキちゃんとゆめの森 ★
+      </div>
+      <div style="font-size:12px; margin-top:4px;"
+           data-ja="～ 2001年4月6日 ～ 2003年9月26日（全124回放送） ～"
+           data-zh="～ 2001年4月6日 ～ 2003年9月26日（共播出124期） ～">
+        ～ 2001年4月6日 ～ 2003年9月26日（全124回放送） ～
+      </div>
+    </td>
+  </tr>
+
+  <tr>
+    <!-- 左メニュー -->
+    <td class="menu-cell">
+      <ul class="menu-list">
+        <li>🐻 <a href="sakichan.html" data-ja="トップページ" data-zh="首页">トップページ</a></li>
+        <li>📺 <a href="sakichan.html#about" data-ja="サキちゃんとは？" data-zh="谁是纱纪？">サキちゃんとは？</a></li>
+        <li>
+          📅 <a href="archive.html" data-ja="これまでの放送記録" data-zh="往期播出记录">これまでの放送記録</a>
+          <span class="new-badge">NEW!</span>
+        </li>
+        <li>✉️ <a href="bbs.html" data-ja="おたより掲示板" data-zh="来信留言板">おたより掲示板</a></li>
+        <li>🎬 <a href="staff.html" data-ja="スタッフ・制作" data-zh="制作人员">スタッフ・制作</a></li>
+      </ul>
+
+      <div class="banner-box">
+        <span data-ja="当サイトはリンクフリーです" data-zh="欢迎自由链接本站">当サイトはリンクフリーです</span><br>
+        <div style="width:96px; height:31px; margin:6px auto; background:#ffcc66; border:1px solid #8b2500; line-height:31px; font-weight:bold; color:#8b2500; font-size:11px;"
+             data-ja="クマのサキちゃん" data-zh="小熊纱纪">
+          クマのサキちゃん
+        </div>
+        <span data-ja="※無断転載禁止" data-zh="※禁止擅自转载">※無断転載禁止</span>
+      </div>
+    </td>
+
+    <!-- メインコンテンツ -->
+    <td class="content-cell">
+      <div class="section-box">
+        <div class="section-heading"
+             data-ja="■ スタジオに遊びに来てくれたおともだち一覧（全20名）"
+             data-zh="■ 来到演播室游玩的小伙伴一览（共20名）">
+          ■ スタジオに遊びに来てくれたおともだち一覧（全20名）
+        </div>
+        <p style="font-size:12px; margin-top:0;" data-lang="ja">
+          通常放送（人形劇・工作コーナー）のほか、これまでに計20名のおともだちがスタジオゲストとして出演してくれました！<br>
+          <span style="color:#666666;">※出演者のプライバシー保護のため、住所・学校名などは非公開としています。</span>
+        </p>
+        <p style="font-size:12px; margin-top:0;" data-lang="zh">
+          除了常规播出内容（人偶剧与手工环节）外，迄今为止共有20位小朋友作为演播室嘉宾参演了节目！<br>
+          <span style="color:#666666;">※为保护参演者隐私，住址及就读学校等信息均未公开。</span>
+        </p>
+
+        <table class="archive-table">
+          <thead>
+            <tr>
+              <th style="width:58px;" data-ja="放送回" data-zh="播出期数">放送回</th>
+              <th style="width:82px;" data-ja="放送日" data-zh="播出日期">放送日</th>
+              <th style="width:130px;" data-ja="ゲストのおなまえ" data-zh="嘉宾姓名">ゲストのおなまえ</th>
+              <th data-ja="その日の工作・テーマ" data-zh="当期手工与主题">その日の工作・テーマ</th>
+              <th style="width:76px;" data-ja="映像保管" data-zh="影像保存">映像保管</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 2001年 -->
+            <tr>
+              <td colspan="5" class="year-divider"
+                  data-ja="▼ 2001年（平成13年）放送分"
+                  data-zh="▼ 2001年（平成13年）播出记录">
+                ▼ 2001年（平成13年）放送分
+              </td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第6回" data-zh="第6期">第6回</td>
+              <td align="center">2001/05/11</td>
+              <td data-ja="佐藤 健太<br><span style='font-size:10px; color:#666;'>（さとう けんた）</span>"
+                  data-zh="佐藤 健太<br><span style='font-size:10px; color:#666;'>（Satou Kenta）</span>"
+                  data-html="true">
+                佐藤 健太<br><span style="font-size:10px; color:#666;">（さとう けんた）</span>
+              </td>
+              <td data-ja="新聞紙で作るかぶと工作" data-zh="用报纸折武士头盔手工">新聞紙で作るかぶと工作</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第12回" data-zh="第12期">第12回</td>
+              <td align="center">2001/06/22</td>
+              <td data-ja="江口 理子<br><span style='font-size:10px; color:#666;'>（えぐち りこ）</span>"
+                  data-zh="江口 理子<br><span style='font-size:10px; color:#666;'>（Eguchi Riko）</span>"
+                  data-html="true">
+                江口 理子<br><span style="font-size:10px; color:#666;">（えぐち りこ）</span>
+              </td>
+              <td data-ja="サキちゃんと背くらべ・体重測定" data-zh="和小熊纱纪比身高・测体重">サキちゃんと背くらべ・体重測定</td>
+              <td class="status-error" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第18回" data-zh="第18期">第18回</td>
+              <td align="center">2001/08/03</td>
+              <td data-ja="清水 遥<br><span style='font-size:10px; color:#666;'>（しみず はるか）</span>"
+                  data-zh="清水 遥<br><span style='font-size:10px; color:#666;'>（Shimizu Haruka）</span>"
+                  data-html="true">
+                清水 遥<br><span style="font-size:10px; color:#666;">（しみず はるか）</span>
+              </td>
+              <td data-ja="紙コップの風鈴づくり" data-zh="制作纸杯风铃">紙コップの風鈴づくり</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第24回" data-zh="第24期">第24回</td>
+              <td align="center">2001/09/14</td>
+              <td data-ja="渡辺 翔太<br><span style='font-size:10px; color:#666;'>（わたなべ しょうた）</span>"
+                  data-zh="渡边 翔太<br><span style='font-size:10px; color:#666;'>（Watanabe Shouta）</span>"
+                  data-html="true">
+                渡辺 翔太<br><span style="font-size:10px; color:#666;">（わたなべ しょうた）</span>
+              </td>
+              <td data-ja="どんぐりのマラカス工作" data-zh="橡果沙锤手工">どんぐりのマラカス工作</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第30回" data-zh="第30期">第30回</td>
+              <td align="center">2001/10/26</td>
+              <td data-ja="伊藤 結衣<br><span style='font-size:10px; color:#666;'>（いとう ゆい）</span>"
+                  data-zh="伊藤 结衣<br><span style='font-size:10px; color:#666;'>（Itou Yui）</span>"
+                  data-html="true">
+                伊藤 結衣<br><span style="font-size:10px; color:#666;">（いとう ゆい）</span>
+              </td>
+              <td data-ja="落ち葉のしおりを作ろう" data-zh="一起来做落叶书签">落ち葉のしおりを作ろう</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第35回" data-zh="第35期">第35回</td>
+              <td align="center">2001/11/30</td>
+              <td data-ja="山本 大輔<br><span style='font-size:10px; color:#666;'>（やまもと だいすけ）</span>"
+                  data-zh="山本 大辅<br><span style='font-size:10px; color:#666;'>（Yamamoto Daisuke）</span>"
+                  data-html="true">
+                山本 大輔<br><span style="font-size:10px; color:#666;">（やまもと だいすけ）</span>
+              </td>
+              <td data-ja="毛糸のポンポンマスコット" data-zh="毛线绒球小挂件">毛糸のポンポンマスコット</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+
+            <!-- 2002年 -->
+            <tr>
+              <td colspan="5" class="year-divider"
+                  data-ja="▼ 2002年（平成14年）放送分 ※年末年始特別編成による休止あり"
+                  data-zh="▼ 2002年（平成14年）播出记录 ※年末年初特别编排期间曾停播">
+                ▼ 2002年（平成14年）放送分 ※年末年始特別編成による休止あり
+              </td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第39回" data-zh="第39期">第39回</td>
+              <td align="center">2002/01/11</td>
+              <td data-ja="小島 直哉<br><span style='font-size:10px; color:#666;'>（こじま なおや）</span>"
+                  data-zh="小岛 直哉<br><span style='font-size:10px; color:#666;'>（Kojima Naoya）</span>"
+                  data-html="true">
+                小島 直哉<br><span style="font-size:10px; color:#666;">（こじま なおや）</span>
+              </td>
+              <td data-ja="粘土でおたんじょうびケーキ作り" data-zh="用黏土制作生日蛋糕">粘土でおたんじょうびケーキ作り</td>
+              <td class="status-error" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第45回" data-zh="第45期">第45回</td>
+              <td align="center">2002/02/22</td>
+              <td data-ja="中村 彩乃<br><span style='font-size:10px; color:#666;'>（なかむら あやの）</span>"
+                  data-zh="中村 彩乃<br><span style='font-size:10px; color:#666;'>（Nakamura Ayano）</span>"
+                  data-html="true">
+                中村 彩乃<br><span style="font-size:10px; color:#666;">（なかむら あやの）</span>
+              </td>
+              <td data-ja="折り紙でおひなさま飾り" data-zh="用折纸制作女儿节摆饰">折り紙でおひなさま飾り</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第51回" data-zh="第51期">第51回</td>
+              <td align="center">2002/04/05</td>
+              <td data-ja="小林 拓海<br><span style='font-size:10px; color:#666;'>（こばやし たくみ）</span>"
+                  data-zh="小林 拓海<br><span style='font-size:10px; color:#666;'>（Kobayashi Takumi）</span>"
+                  data-html="true">
+                小林 拓海<br><span style="font-size:10px; color:#666;">（こばやし たくみ）</span>
+              </td>
+              <td data-ja="牛乳パックのぴょんぴょんカエル" data-zh="牛奶盒蹦蹦跳小青蛙">牛乳パックのぴょんぴょんカエル</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第57回" data-zh="第57期">第57回</td>
+              <td align="center">2002/05/17</td>
+              <td data-ja="加藤 陽菜<br><span style='font-size:10px; color:#666;'>（かとう ひな）</span>"
+                  data-zh="加藤 阳菜<br><span style='font-size:10px; color:#666;'>（Katou Hina）</span>"
+                  data-html="true">
+                加藤 陽菜<br><span style="font-size:10px; color:#666;">（かとう ひな）</span>
+              </td>
+              <td data-ja="色水あそびと万華鏡づくり" data-zh="彩水游戏与制作万花筒">色水あそびと万華鏡づくり</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第62回" data-zh="第62期">第62回</td>
+              <td align="center">2002/06/21</td>
+              <td data-ja="吉田 陸<br><span style='font-size:10px; color:#666;'>（よしだ りく）</span>"
+                  data-zh="吉田 陆<br><span style='font-size:10px; color:#666;'>（Yoshida Riku）</span>"
+                  data-html="true">
+                吉田 陸<br><span style="font-size:10px; color:#666;">（よしだ りく）</span>
+              </td>
+              <td data-ja="てるてる坊主のモビール" data-zh="晴天娃娃风铃挂饰">てるてる坊主のモビール</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第68回" data-zh="第68期">第68回</td>
+              <td align="center">2002/08/09</td>
+              <td data-ja="田辺 春奈<br><span style='font-size:10px; color:#666;'>（たなべ はるな）</span>"
+                  data-zh="田边 春奈<br><span style='font-size:10px; color:#666;'>（Tanabe Haruna）</span>"
+                  data-html="true">
+                田辺 春奈<br><span style="font-size:10px; color:#666;">（たなべ はるな）</span>
+              </td>
+              <td data-ja="鏡を見ながら似顔絵おえかき" data-zh="照着镜子画自画像">鏡を見ながら似顔絵おえかき</td>
+              <td class="status-error" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第74回" data-zh="第74期">第74回</td>
+              <td align="center">2002/09/20</td>
+              <td data-ja="山田 凛<br><span style='font-size:10px; color:#666;'>（やまだ りん）</span>"
+                  data-zh="山田 凛<br><span style='font-size:10px; color:#666;'>（Yamada Rin）</span>"
+                  data-html="true">
+                山田 凛<br><span style="font-size:10px; color:#666;">（やまだ りん）</span>
+              </td>
+              <td data-ja="紙皿のうさぎお面づくり" data-zh="制作纸盘小兔子面具">紙皿のうさぎお面づくり</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第80回" data-zh="第80期">第80回</td>
+              <td align="center">2002/11/01</td>
+              <td data-ja="佐々木 蓮<br><span style='font-size:10px; color:#666;'>（ささき れん）</span>"
+                  data-zh="佐佐木 莲<br><span style='font-size:10px; color:#666;'>（Sasaki Ren）</span>"
+                  data-html="true">
+                佐々木 蓮<br><span style="font-size:10px; color:#666;">（ささき れん）</span>
+              </td>
+              <td data-ja="まつぼっくりのミニツリー" data-zh="松果迷你圣诞树">まつぼっくりのミニツリー</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第87回" data-zh="第87期">第87回</td>
+              <td align="center">2002/12/20</td>
+              <td data-ja="山口 琴音<br><span style='font-size:10px; color:#666;'>（やまぐち ことね）</span>"
+                  data-zh="山口 琴音<br><span style='font-size:10px; color:#666;'>（Yamaguchi Kotone）</span>"
+                  data-html="true">
+                山口 琴音<br><span style="font-size:10px; color:#666;">（やまぐち ことね）</span>
+              </td>
+              <td data-ja="キラキラ星のステンドグラス風工作" data-zh="闪亮星星彩绘玻璃风手工">キラキラ星のステンドグラス風工作</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+
+            <!-- 2003年 -->
+            <tr>
+              <td colspan="5" class="year-divider"
+                  data-ja="▼ 2003年（平成15年）放送分"
+                  data-zh="▼ 2003年（平成15年）播出记录">
+                ▼ 2003年（平成15年）放送分
+              </td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第95回" data-zh="第95期">第95回</td>
+              <td align="center">2003/02/21</td>
+              <td data-ja="高橋 悠真<br><span style='font-size:10px; color:#666;'>（たかはし ゆうま）</span>"
+                  data-zh="高桥 悠真<br><span style='font-size:10px; color:#666;'>（Takahashi Yuuma）</span>"
+                  data-html="true">
+                高橋 悠真<br><span style="font-size:10px; color:#666;">（たかはし ゆうま）</span>
+              </td>
+              <td data-ja="赤い毛糸のゆびあみブレスレット" data-zh="红毛线手指编织手链">赤い毛糸のゆびあみブレスレット</td>
+              <td class="status-error" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第102回" data-zh="第102期">第102回</td>
+              <td align="center">2003/04/11</td>
+              <td data-ja="松本 颯太<br><span style='font-size:10px; color:#666;'>（まつもと そうた）</span>"
+                  data-zh="松本 飒太<br><span style='font-size:10px; color:#666;'>（Matsumoto Souta）</span>"
+                  data-html="true">
+                松本 颯太<br><span style="font-size:10px; color:#666;">（まつもと そうた）</span>
+              </td>
+              <td data-ja="ストローで飛ばす紙ひこうき" data-zh="用吸管吹飞的纸飞机">ストローで飛ばす紙ひこうき</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第108回" data-zh="第108期">第108回</td>
+              <td align="center">2003/05/23</td>
+              <td data-ja="井上 栞<br><span style='font-size:10px; color:#666;'>（いのうえ しおり）</span>"
+                  data-zh="井上 栞<br><span style='font-size:10px; color:#666;'>（Inoue Shiori）</span>"
+                  data-html="true">
+                井上 栞<br><span style="font-size:10px; color:#666;">（いのうえ しおり）</span>
+              </td>
+              <td data-ja="クレヨンのはじき絵あそび" data-zh="蜡笔水彩抗染画游戏">クレヨンのはじき絵あそび</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第115回" data-zh="第115期">第115回</td>
+              <td align="center">2003/07/11</td>
+              <td data-ja="木村 陽向<br><span style='font-size:10px; color:#666;'>（きむら ひなた）</span>"
+                  data-zh="木村 阳向<br><span style='font-size:10px; color:#666;'>（Kimura Hinata）</span>"
+                  data-html="true">
+                木村 陽向<br><span style="font-size:10px; color:#666;">（きむら ひなた）</span>
+              </td>
+              <td data-ja="ペットボトルのミニ水族館" data-zh="塑料瓶迷你水族馆">ペットボトルのミニ水族館</td>
+              <td class="status-ok" data-ja="保管済" data-zh="已保存">保管済</td>
+            </tr>
+            <tr>
+              <td align="center" data-ja="第121回" data-zh="第121期">第121回</td>
+              <td align="center">2003/09/05</td>
+              <td data-ja="北野 愛希<br><span style='font-size:10px; color:#666;'>（きたの あき）</span>"
+                  data-zh="北野 爱希<br><span style='font-size:10px; color:#666;'>（Kitano Aki）</span>"
+                  data-html="true">
+                北野 愛希<br><span style="font-size:10px; color:#666;">（きたの あき）</span>
+              </td>
+              <td data-ja="おなまえ呼びっこお絵かき歌" data-zh="互喊名字画画歌">おなまえ呼びっこお絵かき歌</td>
+              <td class="status-error" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="font-size:12px; color:#666666;" data-lang="ja">
+        ※第124回（2003年9月26日放送）は「サキちゃんとおわかれの会（ゲストなし）」として放送されました。<br>
+        ※放送内容に関するご感想は <a href="bbs.html">おたより掲示板</a> までお寄せください。
+      </div>
+      <div style="font-size:12px; color:#666666;" data-lang="zh">
+        ※第124期（2003年9月26日播出）以“和小熊纱纪的告别会（无嘉宾）”形式播出。<br>
+        ※有关节目内容的观后感，欢迎前往 <a href="bbs.html">来信留言板</a> 留言。
+      </div>
+    </td>
+  </tr>
+
+  <tr>
+    <td colspan="2" class="footer-cell"
+        data-ja="Copyright (C) 2001-2003 テレビ武州 / 制作・著作：佐久間 恒一 All Rights Reserved."
+        data-zh="Copyright (C) 2001-2003 武州电视台 / 制作・著作：佐久间 恒一（Sakuma Kouichi） All Rights Reserved.">
+      Copyright (C) 2001-2003 テレビ武州 / 制作・著作：佐久間 恒一 All Rights Reserved.
+    </td>
+  </tr>
+</table>
+
+<script src="i18n.js"></script>
+</body>
+</html>
