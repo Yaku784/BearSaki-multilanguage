@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ja="受信トレイ (1) - WebMail Client" data-zh="收件箱 (1) - WebMail Client">受信トレイ (1) - WebMail Client</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e9edf2;
+      color: #222222;
+      font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    /* 上部ツールバー */
+    .topbar {
+      background-color: #243447;
+      color: #ffffff;
+      padding: 10px 140px 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #182330;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topbar-title {
+      font-weight: bold;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
+
+    .topbar-user {
+      font-size: 12px;
+      color: #b0c4de;
+    }
+
+    /* メインレイアウト */
+    .mail-layout {
+      max-width: 960px;
+      margin: 20px auto;
+      background-color: #ffffff;
+      border: 1px solid #ccd4df;
+      display: flex;
+      min-height: 620px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 左サイドバー（フォルダ一覧・取材ブックマーク） */
+    .sidebar {
+      width: 215px;
+      background-color: #f4f6f9;
+      border-right: 1px solid #d6dde6;
+      padding: 16px 12px;
+      flex-shrink: 0;
+    }
+
+    .compose-btn {
+      display: block;
+      width: 100%;
+      padding: 9px 10px;
+      background-color: #2b579a;
+      color: #ffffff;
+      text-align: center;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 13px;
+      border-radius: 3px;
+      margin-bottom: 18px;
+    }
+
+    .compose-btn:hover {
+      background-color: #1e3f73;
+    }
+
+    .folder-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .folder-list li {
+      padding: 8px 10px;
+      border-radius: 3px;
+      margin-bottom: 4px;
+      color: #444444;
+    }
+
+    .folder-list li.active {
+      background-color: #dce6f4;
+      color: #1b365d;
+      font-weight: bold;
+    }
+
+    .unread-badge {
+      float: right;
+      background-color: #2b579a;
+      color: #ffffff;
+      font-size: 11px;
+      padding: 0 6px;
+      border-radius: 10px;
+    }
+
+    /* 記者端末用ブックマークセクション */
+    .sidebar-divider {
+      border: 0;
+      border-top: 1px solid #d6dde6;
+      margin: 18px 0 14px 0;
+    }
+
+    .sidebar-heading {
+      font-size: 11px;
+      font-weight: bold;
+      color: #64748b;
+      padding: 0 6px;
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .bookmark-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .bookmark-list li {
+      margin-bottom: 6px;
+    }
+
+    .bookmark-link {
+      display: block;
+      padding: 8px 10px;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #8b0000;
+      border-radius: 3px;
+      color: #1e293b;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .bookmark-link:hover {
+      background-color: #fef2f2;
+      border-color: #8b0000;
+    }
+
+    .bookmark-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: normal;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* 右メインエリア（メール本文） */
+    .mail-view {
+      flex: 1;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mail-header {
+      border-bottom: 1px solid #dce2ea;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .mail-subject {
+      font-size: 19px;
+      font-weight: bold;
+      color: #111111;
+      margin: 0 0 12px 0;
+    }
+
+    .mail-meta {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      color: #444444;
+    }
+
+    .mail-meta th {
+      width: 85px;
+      text-align: left;
+      color: #777777;
+      font-weight: normal;
+      padding: 2px 0;
+    }
+
+    .mail-meta td {
+      padding: 2px 0;
+    }
+
+    .sender-name {
+      font-weight: bold;
+      color: #111111;
+    }
+
+    .mail-body {
+      font-size: 14px;
+      line-height: 1.85;
+      color: #222222;
+      flex: 1;
+    }
+
+    .mail-body p {
+      margin: 0 0 16px 0;
+    }
+
+    /* 添付リンクカード */
+    .link-box {
+      background-color: #f7f9fc;
+      border: 1px solid #cfd8e3;
+      border-left: 4px solid #2b579a;
+      padding: 14px 16px;
+      margin: 20px 0;
+    }
+
+    .link-box-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #555555;
+      margin-bottom: 10px;
+    }
+
+    .link-item {
+      margin-bottom: 10px;
+    }
+
+    .link-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .link-label {
+      display: block;
+      font-size: 12px;
+      color: #444444;
+      font-weight: bold;
+    }
+
+    .link-item a {
+      color: #0b57d0;
+      text-decoration: underline;
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .link-item a:hover {
+      background-color: #e8f0fe;
+    }
+
+    /* 下部返信アクション */
+    .mail-actions {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid #dce2ea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .reply-btn {
+      display: inline-block;
+      padding: 10px 20px;
+      background-color: #1b365d;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 13px;
+      border-radius: 3px;
+    }
+
+    .reply-btn:hover {
+      background-color: #2c4c77;
+    }
+
+    .action-note {
+      font-size: 12px;
+      color: #666666;
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 10px 120px 10px 14px;
+      }
+      .mail-layout {
+        flex-direction: column;
+        margin: 0;
+        border: none;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #d6dde6;
+      }
+      .mail-view {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">✉ PressDesk WebMail</div>
+  <div class="topbar-user">
+    <span data-ja="ログイン中：瓜江 颯哉（Urie Souya）" data-zh="当前登录：瓜江 飒哉（Urie Souya）">ログイン中：瓜江 颯哉（Urie Souya）</span>
+    <s.urie@pressdesk-jp.net>
+  </div>
+</div>
+
+<div class="mail-layout">
+  <!-- 左メニュー -->
+  <aside class="sidebar">
+    <a href="report.html" target="_blank" rel="noopener noreferrer" class="compose-btn"
+       data-ja="＋ 調査報告を作成" data-zh="＋ 撰写调查报告">＋ 調査報告を作成</a>
+    <ul class="folder-list">
+      <li class="active">
+        <span data-ja="受信トレイ" data-zh="收件箱">受信トレイ</span>
+        <span class="unread-badge">1</span>
+      </li>
+      <li data-ja="スター付き" data-zh="已加星标">スター付き</li>
+      <li data-ja="送信済み" data-zh="已发送">送信済み</li>
+      <li data-ja="下書き" data-zh="草稿箱">下書き</li>
+      <li data-ja="ゴミ箱" data-zh="废纸篓">ゴミ箱</li>
+    </ul>
+
+    <hr class="sidebar-divider">
+    <div class="sidebar-heading" data-ja="取材ツール・ブックマーク" data-zh="采访工具与书签">取材ツール・ブックマーク</div>
+    <ul class="bookmark-list">
+      <li>
+        <a href="news.html" target="_blank" rel="noopener noreferrer" class="bookmark-link">
+          📰 <span data-ja="新聞記事データベース" data-zh="新闻报道数据库">新聞記事データベース</span>
+          <span class="bookmark-sub" data-ja="埼玉中央日報 過去記事検索" data-zh="埼玉中央日报 历史文章检索">埼玉中央日報 過去記事検索</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- メール詳細 -->
+  <main class="mail-view">
+    <div class="mail-header">
+      <h1 class="mail-subject"
+          data-ja="【取材・調査のご依頼】2001年に行方不明になった小学校の同級生について"
+          data-zh="【采访与调查委托】关于2001年失踪的小学同学">
+        【取材・調査のご依頼】2001年に行方不明になった小学校の同級生について
+      </h1>
+      <table class="mail-meta">
+        <tr>
+          <th data-ja="差出人：" data-zh="发件人：">差出人：</th>
+          <td><span class="sender-name" data-ja="伊香 麻衣（Ika Mai）" data-zh="伊香 麻衣（Ika Mai）">伊香 麻衣（Ika Mai）</span> <ika.mai@freeml-jp.net></td>
+        </tr>
+        <tr>
+          <th data-ja="宛先：" data-zh="收件人：">宛先：</th>
+          <td>
+            <span data-ja="瓜江 颯哉（Urie Souya）" data-zh="瓜江 飒哉（Urie Souya）">瓜江 颯哉（Urie Souya）</span>
+            <s.urie@pressdesk-jp.net>
+          </td>
+        </tr>
+        <tr>
+          <th data-ja="受信日時：" data-zh="接收时间：">受信日時：</th>
+          <td data-ja="2026年10月13日 (火) 01:42" data-zh="2026年10月13日 (周二) 01:42">2026年10月13日 (火) 01:42</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="mail-body">
+      <!-- 日文正文 -->
+      <div data-lang="ja">
+        <p>瓜江 颯哉（Urie Souya） 様</p>
+
+        <p>突然のご連絡失礼いたします。伊香 麻衣（Ika Mai）と申します。</p>
+
+        <p>
+          以前、瓜江様が執筆された未解決の失踪事件に関する調査記事を拝見し、どうしても調べていただきたいことがあってメールをお送りしました。
+        </p>
+
+        <p>
+          私の小学校時代の同級生に、<strong>江口 理子（Eguchi Riko）</strong>という友人がいました。<br>
+          彼女は2001年の6月、私たちが小学2年生（当時7歳）だった頃に突然行方不明になり、25年経った今も消息が分かっていません。
+        </p>
+
+        <p>
+          ずっと心に引っかかっているのは、理子がいなくなる直前のことです。<br>
+          失踪する前日の放課後、彼女は嬉しそうに「今夜、テレビの番組にゲストで出るんだよ」と話していました。<br>
+          深夜にひっそり放送されていた、<strong>『クマのサキちゃんとゆめの森』</strong>という工作番組です。
+        </p>
+
+        <p>
+          先日、当時の記憶を頼りに検索してみたところ、2003年の放送終了時のまま残っている番組の公式ホームページと、理子の情報が掲載されている行方不明児童のデータベースを見つけました。
+        </p>
+
+        <div class="link-box">
+          <div class="link-box-title">■ 関連資料リンク</div>
+          <div class="link-item">
+            <span class="link-label">1. 番組公式ホームページ（アーカイブ）</span>
+            <a href="sakichan.html" target="_blank" rel="noopener noreferrer">https://archive-tv.jp/sakichan/ （★クマのサキちゃんとゆめの森★）</a>
+          </div>
+          <div class="link-item">
+            <span class="link-label">2. 行方不明児童 公開情報データベース</span>
+            <a href="missing.html" target="_blank" rel="noopener noreferrer">https://search-net.org/missing/ （全国児童捜索支援ネットワーク）</a>
+          </div>
+        </div>
+
+        <p>
+          ただの偶然なのか、それともあの番組に出演したことと理子の失踪に何か関係があるのか、個人の力ではこれ以上調べることができません。<br>
+          どうか、当時の番組や関係者の記録を調べていただけないでしょうか。
+        </p>
+
+        <p>
+          何か分かりましたら、このメールへの返信にてご報告いただけますと幸いです。<br>
+          よろしくお願いいたします。
+        </p>
+
+        <p>伊香 麻衣（Ika Mai）</p>
+      </div>
+
+      <!-- 简体中文正文 -->
+      <div data-lang="zh">
+        <p>瓜江 飒哉（Urie Souya） 先生/女士 您好：</p>
+
+        <p>冒昧打扰，我叫 伊香 麻衣（Ika Mai）。</p>
+
+        <p>
+          之前读过您撰写的关于未破获失踪案的调查报道，有一件事我实在放心不下，所以鼓起勇气给您发了这封邮件。
+        </p>
+
+        <p>
+          我有一位小学时期的同级朋友，叫 <strong>江口 理子（Eguchi Riko）</strong>。<br>
+          2001年6月，也就是我们读小学二年级（当时7岁）那年，她突然失踪了，转眼已经过去25年，至今仍下落不明。
+        </p>
+
+        <p>
+          我一直耿耿于怀的是理子出事前不久发生的事。<br>
+          失踪前一天的放学后，她很开心地对我说：“今晚我要去当电视节目的嘉宾啦。”<br>
+          那是一档在深夜悄悄播出的手工节目，叫作 <strong>《小熊萨奇与梦之森（クマのサキちゃんとゆめの森）》</strong>。
+        </p>
+
+        <p>
+          前几天，我凭着当年的记忆去搜索了一下，竟然找到了还停留在2003年停播时状态的节目官方网站，以及登载着理子信息的失踪儿童数据库。
+        </p>
+
+        <div class="link-box">
+          <div class="link-box-title">■ 相关资料链接</div>
+          <div class="link-item">
+            <span class="link-label">1. 节目官方网站（存档页面）</span>
+            <a href="sakichan.html" target="_blank" rel="noopener noreferrer">https://archive-tv.jp/sakichan/ （★小熊萨奇与梦之森★）</a>
+          </div>
+          <div class="link-item">
+            <span class="link-label">2. 失踪儿童 公开信息数据库</span>
+            <a href="missing.html" target="_blank" rel="noopener noreferrer">https://search-net.org/missing/ （全国儿童搜寻支援网络）</a>
+          </div>
+        </div>
+
+        <p>
+          这究竟只是巧合，还是她参加那档节目与失踪之间存在某种关联？凭我个人的力量实在无法再查下去了。<br>
+          拜托您务必帮我调查一下当时那档节目以及相关人员的记录。
+        </p>
+
+        <p>
+          如果查到了什么线索，请通过回复这封邮件向我汇报。<br>
+          麻烦您了，非常感谢！
+        </p>
+
+        <p>伊香 麻衣（Ika Mai）</p>
+      </div>
+    </div>
+
+    <div class="mail-actions">
+      <a href="report.html" target="_blank" rel="noopener noreferrer" class="reply-btn"
+         data-ja="↩ このメールに返信する（調査報告フォーム）"
+         data-zh="↩ 回复此邮件（打开调查报告页）">
+        ↩ このメールに返信する（調査報告フォーム）
+      </a>
+      <span class="action-note"
+            data-ja="※関連資料を調査したあと、真相が判明したら報告を送信してください。"
+            data-zh="※查阅相关资料并查明真相后，请前往调查报告页提交汇报。">
+        ※関連資料を調査したあと、真相が判明したら報告を送信してください。
+      </span>
+    </div>
+  </main>
+</div>
+
+<script src="i18n.js"></script>
+</body>
+</html>
