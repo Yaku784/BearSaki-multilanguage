@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ja="調査報告チャット - 伊香 麻衣 | WebMessenger"
+         data-zh="调查报告聊天 - 伊香 麻衣（Ika Mai） | WebMessenger">
+    調査報告チャット - 伊香 麻衣 | WebMessenger
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0f172a;
+      font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+      color: #1f2937;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background-color 1.2s ease;
+    }
+
+    .chat-app {
+      width: 100%;
+      max-width: 700px;
+      height: 100vh;
+      max-height: 880px;
+      background-color: #e4ebf2;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #334155;
+      border-right: 1px solid #334155;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 1.2s ease;
+    }
+
+    /* ヘッダー */
+    .chat-header {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 11px 126px 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #0f172a;
+      z-index: 3;
+      transition: background-color 1.2s ease;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-link {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 12px;
+      background-color: rgba(255, 255, 255, 0.08);
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      white-space: nowrap;
+    }
+    .back-link:hover {
+      background-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .client-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background-color 0.2s;
+    }
+    .client-profile:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: #475569;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 15px;
+      border: 2px solid #94a3b8;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: all 1s ease;
+    }
+
+    .avatar img,
+    .msg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .client-info {
+      line-height: 1.3;
+    }
+
+    .client-name {
+      font-weight: bold;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .profile-zoom-hint {
+      font-size: 10px;
+      font-weight: normal;
+      color: #94a3b8;
+    }
+
+    .client-status {
+      font-size: 11px;
+      color: #86efac;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      display: inline-block;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speed-btn {
+      font-size: 11px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .speed-btn:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .step-badge {
+      font-size: 11px;
+      background-color: #334155;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    /* プロフィール写真拡大モーダル */
+    .profile-modal {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background-color: rgba(10, 15, 28, 0.85);
+      z-index: 30;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      animation: fadeModal 0.2s ease-out;
+    }
+
+    .profile-modal.open {
+      display: flex;
+    }
+
+    @keyframes fadeModal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .profile-modal-card {
+      background-color: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      color: #f8fafc;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .profile-modal-photo {
+      width: 240px;
+      height: 240px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #94a3b8;
+      margin: 0 auto 12px;
+      display: block;
+      background-color: #334155;
+    }
+
+    .profile-modal-name {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .profile-modal-id {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      font-family: "Courier New", monospace;
+    }
+
+    .profile-modal-close {
+      padding: 7px 20px;
+      background-color: #334155;
+      color: #ffffff;
+      border: 1px solid #64748b;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .profile-modal-close:hover {
+      background-color: #475569;
+    }
+
+    /* 存档恢复提示卡片 */
+    .save-prompt-card {
+      align-self: center;
+      width: 94%;
+      max-width: 480px;
+      background-color: #ffffff;
+      border: 2px solid #2563eb;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 8px 0;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      text-align: center;
+      animation: msgPop 0.25s ease-out;
+    }
+
+    .save-prompt-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .save-prompt-meta {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+
+    .save-prompt-btns {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .save-btn-continue {
+      padding: 8px 16px;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .save-btn-continue:hover {
+      background-color: #1d4ed8;
+    }
+
+    .save-btn-restart {
+      padding: 8px 14px;
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .save-btn-restart:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* メッセージ履歴エリア */
+    .chat-messages {
+      flex: 1;
+      padding: 18px 16px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .date-divider {
+      text-align: center;
+      margin: 10px 0;
+      animation: msgPop 0.35s ease-out;
+    }
+
+    .date-divider span {
+      background-color: rgba(15, 23, 42, 0.22);
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 16px;
+      border-radius: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    .chat-app.cursed-chat .date-divider span {
+      background-color: rgba(127, 29, 29, 0.45);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 86%;
+      animation: msgPop 0.25s ease-out;
+    }
+
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.client {
+      align-self: flex-start;
+    }
+
+    .msg-row.player {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-row.monologue {
+      align-self: center;
+      max-width: 92%;
+      margin: 4px 0;
+    }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #475569;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid #94a3b8;
+      cursor: pointer;
+    }
+
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      color: #475569;
+      margin-bottom: 3px;
+      margin-left: 4px;
+    }
+
+    .chat-app.cursed-chat .msg-sender {
+      color: #fca5a5;
+    }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.72;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .msg-row.client .bubble {
+      background-color: #ffffff;
+      color: #111827;
+      border-top-left-radius: 3px;
+    }
+
+    .msg-row.player .bubble {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-top-right-radius: 3px;
+    }
+
+    .msg-row.hint .bubble {
+      background-color: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+    }
+
+    .msg-row.monologue .bubble {
+      background-color: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "SimSun", serif;
+      font-size: 13.5px;
+      line-height: 1.9;
+      padding: 12px 16px;
+    }
+
+    .chat-app.cursed-chat .msg-row.monologue .bubble {
+      background-color: rgba(30, 8, 12, 0.92);
+      border-color: #991b1b;
+      color: #fee2e2;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: #64748b;
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* アナグラム反転カード（IKA MAI -> I AM AKI） */
+    .inchat-anagram {
+      align-self: center;
+      width: 92%;
+      max-width: 440px;
+      background-color: #180508;
+      border: 1px solid #991b1b;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 8px 0;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(220, 38, 38, 0.35);
+      animation: msgPop 0.4s ease-out;
+    }
+
+    .anagram-kanji {
+      font-family: "Yu Mincho", "SimSun", serif;
+      font-size: 19px;
+      letter-spacing: 0.35em;
+      color: #fca5a5;
+      margin-bottom: 10px;
+    }
+
+    .anagram-letters {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      font-family: "Courier New", monospace;
+      font-size: 24px;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    .letter-tile {
+      display: inline-block;
+      padding: 4px 7px;
+      background-color: #2b090d;
+      border: 1px solid #991b1b;
+      color: #fecaca;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.8s ease, border-color 0.8s ease;
+    }
+
+    .letter-tile.flipped {
+      transform: rotateY(360deg);
+      color: #ff3b3b;
+      border-color: #ef4444;
+      background-color: #450a0a;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.55);
+    }
+
+    .anagram-sub {
+      font-size: 13px;
+      color: #fca5a5;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+
+    /* エンディングカード */
+    .ending-card {
+      align-self: center;
+      width: 94%;
+      max-width: 520px;
+      margin: 14px 0 8px;
+      padding: 22px 20px;
+      border-radius: 8px;
+      text-align: center;
+      animation: msgPop 0.6s ease-out;
+    }
+
+    .ending-card.normal {
+      background-color: #1e293b;
+      border: 1px solid #64748b;
+      color: #f1f5f9;
+    }
+
+    .ending-card.true {
+      background-color: #1f0408;
+      border: 2px solid #dc2626;
+      color: #fef2f2;
+      box-shadow: 0 0 28px rgba(220, 38, 38, 0.45);
+    }
+
+    .ending-tag {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .ending-card.true .ending-tag {
+      color: #fca5a5;
+    }
+
+    .ending-heading {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "SimSun", serif;
+      font-size: 22px;
+      font-weight: bold;
+      margin: 0 0 12px 0;
+      letter-spacing: 0.08em;
+    }
+
+    .ending-card.true .ending-heading {
+      color: #f87171;
+      text-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+    }
+
+    .ending-summary {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "SimSun", serif;
+      font-size: 13.5px;
+      line-height: 1.9;
+      text-align: left;
+      margin-bottom: 18px;
+      color: #e2e8f0;
+    }
+
+    .ending-btns {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .end-btn {
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .end-btn:hover {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    /* タイピングインジケーター */
+    .typing-wrapper {
+      padding: 0 16px 8px;
+      min-height: 0;
+    }
+
+    .typing-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .typing-row.active {
+      display: flex;
+    }
+
+    .typing-bubble {
+      background-color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 14px;
+      border-top-left-radius: 3px;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background-color: #94a3b8;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* 選択問題エリア */
+    .choice-area {
+      display: none;
+      background-color: #f8fafc;
+      border-top: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 3;
+    }
+
+    .choice-area.active {
+      display: flex;
+    }
+
+    .choice-label {
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      padding: 11px 14px;
+      background-color: #ffffff;
+      color: #1e293b;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: bold;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .choice-btn:hover {
+      background-color: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+
+    /* テキスト入力エリア */
+    .chat-input-area {
+      background-color: #ffffff;
+      border-top: 1px solid #cbd5e1;
+      padding: 11px 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .chat-input-area.hidden {
+      display: none;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      background-color: #f8fafc;
+    }
+    .chat-input:focus {
+      border-color: #2563eb;
+      background-color: #ffffff;
+    }
+    .chat-input:disabled {
+      background-color: #e2e8f0;
+      cursor: not-allowed;
+    }
+
+    .send-btn {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:hover:not(:disabled) {
+      background-color: #1d4ed8;
+    }
+    .send-btn:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* トゥルーエンド突入時のダークテーマ */
+    .chat-app.cursed-chat {
+      background-color: #14070a;
+    }
+    .chat-app.cursed-chat .chat-header {
+      background-color: #2b060b;
+    }
+    .chat-app.cursed-chat .avatar,
+    .chat-app.cursed-chat .msg-avatar {
+      border-color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-app" id="chat-app">
+  <header class="chat-header">
+    <div class="header-left">
+      <a href="index.html" target="_blank" rel="noopener noreferrer" class="back-link"
+         data-ja="← 受信トレイ" data-zh="← 收件箱">← 受信トレイ</a>
+      <div class="client-profile" onclick="openProfileModal()"
+           data-title-ja="クリックしてプロフィール写真を拡大"
+           data-title-zh="点击放大查看头像照片"
+           title="クリックしてプロフィール写真を拡大">
+        <div class="avatar" id="header-avatar">
+          <img src="ika_mai.jpg" alt="伊香 麻衣" onerror="this.style.display='none'; this.parentNode.textContent='伊';">
+        </div>
+        <div class="client-info">
+          <div class="client-name">
+            <span data-ja="伊香 麻衣" data-zh="伊香 麻衣（Ika Mai）">伊香 麻衣</span>
+            <span class="profile-zoom-hint">🔍</span>
+          </div>
+          <div class="client-status" id="client-status">
+            <span class="status-dot"></span><span id="status-label-text">オンライン</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button type="button" class="speed-btn" id="speed-btn" onclick="toggleSpeed()">速度: 標準</button>
+      <div class="step-badge" id="step-badge">調査報告 1 / 12</div>
+    </div>
+  </header>
+
+  <!-- プロフィール写真拡大モーダル -->
+  <div class="profile-modal" id="profile-modal" onclick="if(event.target===this) closeProfileModal();">
+    <div class="profile-modal-card">
+      <img src="ika_mai.jpg" alt="伊香 麻衣のプロフィール写真" class="profile-modal-photo">
+      <div class="profile-modal-name" data-ja="伊香 麻衣" data-zh="伊香 麻衣（Ika Mai）">伊香 麻衣</div>
+      <div class="profile-modal-id">ID: ikamai</div>
+      <button type="button" class="profile-modal-close" onclick="closeProfileModal()"
+              data-ja="閉じる" data-zh="关闭">閉じる</button>
+    </div>
+  </div>
+
+  <main class="chat-messages" id="chat-messages">
+    <div class="date-divider"><span id="initial-divider-label">調査報告当日</span></div>
+  </main>
+
+  <div class="typing-wrapper">
+    <div class="typing-row" id="typing-row">
+      <div class="msg-avatar" onclick="openProfileModal()">
+        <img src="ika_mai.jpg" alt="伊香 麻衣" onerror="this.style.display='none'; this.parentNode.textContent='伊';">
+      </div>
+      <div class="typing-bubble">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="choice-area" id="choice-area"></div>
+
+  <form class="chat-input-area" id="chat-form">
+    <input type="text" id="chat-input" class="chat-input"
+           data-placeholder-ja="メッセージやキーワードを入力..."
+           data-placeholder-zh="输入回复或调查关键词..."
+           placeholder="メッセージやキーワードを入力..." autocomplete="off">
+    <button type="submit" id="send-btn" class="send-btn"
+            data-ja="送信" data-zh="发送">送信</button>
+  </form>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+  const SAVE_KEY = "sakichan_arg_report_save_v1";
+
+  const chatApp = document.getElementById('chat-app');
+  const chatMessages = document.getElementById('chat-messages');
+  const typingRow = document.getElementById('typing-row');
+  const choiceArea = document.getElementById('choice-area');
+  const chatForm = document.getElementById('chat-form');
+  const chatInput = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+  const stepBadge = document.getElementById('step-badge');
+  const clientStatus = document.getElementById('client-status');
+  const speedBtn = document.getElementById('speed-btn');
+  const profileModal = document.getElementById('profile-modal');
+
+  let fastMode = false;
+  let isBusy = false;
+  let wrongCount = 0;
+  let state = "q1";
+  let currentChoiceKey = null;
+  let historyLog = [];
+  let isOfflineAfterTimeSkip = false;
+  let promptCardEl = null;
+
+  function getLang() {
+    return window.ArgI18n ? window.ArgI18n.getLang() : "ja";
+  }
+
+  function pickText(jaVal, zhVal) {
+    return getLang() === "zh" && zhVal !== undefined ? zhVal : jaVal;
+  }
+
+  function formatBadgeForLang(badgeKeyOrJa, lang = getLang()) {
+    const map = {
+      "調査報告 1 / 12": "调查报告 1 / 12",
+      "調査報告 2 / 12": "调查报告 2 / 12",
+      "調査報告 3 / 12": "调查报告 3 / 12",
+      "調査報告 4 / 12": "调查报告 4 / 12",
+      "調査報告 5 / 12": "调查报告 5 / 12",
+      "調査報告 6 / 12": "调查报告 6 / 12",
+      "調査報告 7 / 12": "调查报告 7 / 12",
+      "調査報告 8 / 12": "调查报告 8 / 12",
+      "調査報告 9 / 12": "调查报告 9 / 12",
+      "調査報告 10 / 12": "调查报告 10 / 12",
+      "調査報告 11 / 12": "调查报告 11 / 12",
+      "調査報告 12 / 12": "调查报告 12 / 12",
+      "最終追及": "最终追问",
+      "調査完了": "调查结束",
+      "真実追及": "追查真相",
+      "TRUE END": "TRUE END"
+    };
+    return lang === "zh" && map[badgeKeyOrJa] ? map[badgeKeyOrJa] : badgeKeyOrJa;
+  }
+
+  function updateSpeedButtonText() {
+    const lang = getLang();
+    if (lang === "zh") {
+      speedBtn.textContent = fastMode ? "语速：极速" : "语速：标准";
+    } else {
+      speedBtn.textContent = fastMode ? "速度: 高速" : "速度: 標準";
+    }
+  }
+
+  function updateStatusBarText() {
+    const lang = getLang();
+    if (isOfflineAfterTimeSkip) {
+      clientStatus.innerHTML = lang === "zh"
+        ? '<span style="color:#94a3b8;">上次上线：数月前</span>'
+        : '<span style="color:#94a3b8;">最終ログイン: 数ヶ月前</span>';
+    } else {
+      const onlineLabel = lang === "zh" ? "在线" : "オンライン";
+      clientStatus.innerHTML = `<span class="status-dot"></span><span id="status-label-text">${onlineLabel}</span>`;
+    }
+  }
+
+  function saveProgress() {
+    try {
+      const payload = {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        state,
+        wrongCount,
+        fastMode,
+        badgeText: stepBadge.textContent,
+        choiceKey: currentChoiceKey,
+        history: historyLog
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    } catch (e) {
+      // プライバシーモード等での書き込み失敗は無視
+    }
+  }
+
+  function clearProgress() {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch (e) {
+      // 無視
+    }
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.history) || parsed.history.length === 0) {
+        return null;
+      }
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function openProfileModal() {
+    profileModal.classList.add('open');
+  }
+
+  function closeProfileModal() {
+    profileModal.classList.remove('open');
+  }
+
+  function toggleSpeed() {
+    fastMode = !fastMode;
+    updateSpeedButtonText();
+    saveProgress();
+  }
+
+  function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, fastMode ? Math.min(ms * 0.35, 300) : ms));
+  }
+
+  function getTimeStr(customTime) {
+    if (customTime) return customTime;
+    const now = new Date();
+    return String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
+  }
+
+  function normalize(str) {
+    return String(str || "")
+      .replace(/[！-～]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .replace(/ /g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  function scrollToBottom() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function renderDivider(label, labelZh) {
+    const div = document.createElement('div');
+    div.className = 'date-divider';
+    div.dataset.labelJa = label;
+    div.dataset.labelZh = labelZh || label;
+    div.innerHTML = `<span>${pickText(label, labelZh)}</span>`;
+    chatMessages.appendChild(div);
+    scrollToBottom();
+  }
+
+  function addDivider(label, labelZh = null, record = true) {
+    renderDivider(label, labelZh);
+    if (record) {
+      historyLog.push({ type: "divider", label, labelZh: labelZh || label });
+      saveProgress();
+    }
+  }
+
+  function renderMessage(sender, text, options = {}) {
+    const lang = getLang();
+    const displayText = lang === "zh" && options.textZh ? options.textZh : text;
+    const senderLabel = lang === "zh" ? "伊香 麻衣（Ika Mai）" : "伊香 麻衣";
+    const avatarZoomTitle = lang === "zh" ? "点击放大头像" : "写真を拡大";
+
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + sender + (options.isHint ? ' hint' : '');
+    row.dataset.textJa = text;
+    row.dataset.textZh = options.textZh || text;
+
+    const formatted = displayText
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+
+    if (sender === 'client') {
+      row.innerHTML = `
+        <div class="msg-avatar" onclick="openProfileModal()" title="${avatarZoomTitle}">
+          <img src="ika_mai.jpg" alt="伊香 麻衣" onerror="this.style.display='none'; this.parentNode.textContent='伊';">
+        </div>
+        <div class="msg-content">
+          <div class="msg-sender">${senderLabel}</div>
+          <div class="bubble">${formatted}</div>
+        </div>
+        <div class="msg-time">${options.time || getTimeStr()}</div>
+      `;
+    } else if (sender === 'player') {
+      row.innerHTML = `
+        <div class="msg-content">
+          <div class="bubble">${formatted}</div>
+        </div>
+        <div class="msg-time">${options.time || getTimeStr()}</div>
+      `;
+    } else if (sender === 'monologue') {
+      row.innerHTML = `
+        <div class="msg-content">
+          <div class="bubble">${formatted}</div>
+        </div>
+      `;
+    }
+
+    chatMessages.appendChild(row);
+    scrollToBottom();
+  }
+
+  function addMessage(sender, text, options = {}, record = true) {
+    const timeVal = options.time || getTimeStr();
+    renderMessage(sender, text, { ...options, time: timeVal });
+    if (record) {
+      historyLog.push({
+        type: "msg",
+        sender,
+        text,
+        textZh: options.textZh || null,
+        time: timeVal,
+        isHint: Boolean(options.isHint)
+      });
+      saveProgress();
+    }
+  }
+
+  function renderAnagramCard(flipped = false) {
+    const anaBox = document.createElement('div');
+    anaBox.className = 'inchat-anagram';
+    anaBox.dataset.flipped = flipped ? "1" : "0";
+    const initialChars = flipped
+      ? ["I", "\u00A0", "A", "M", "\u00A0", "A", "K", "I"]
+      : ["I", "K", "A", "\u00A0", "M", "A", "I"];
+
+    const subText = flipped
+      ? pickText("I AM AKI（私は、亜紀）", "I AM AKI（我就是、亚纪）")
+      : "IKA MAI → ？？？";
+
+    anaBox.innerHTML = `
+      <div class="anagram-kanji">伊 香 麻 衣</div>
+      <div class="anagram-letters" id="anagram-letters">
+        ${initialChars.map(ch => `<span class="letter-tile${flipped ? ' flipped' : ''}">${ch}</span>`).join("")}
+      </div>
+      <div class="anagram-sub" id="anagram-sub">${subText}</div>
+    `;
+    chatMessages.appendChild(anaBox);
+    scrollToBottom();
+    return anaBox;
+  }
+
+  function renderEndingCard(kind) {
+    const lang = getLang();
+    const card = document.createElement('div');
+    card.dataset.endingKind = kind;
+
+    if (kind === "normal") {
+      card.className = 'ending-card normal';
+      if (lang === "zh") {
+        card.innerHTML = `
+          <div class="ending-tag">NORMAL END</div>
+          <h3 class="ending-heading">《虚假的救赎与断裂的丝线》</h3>
+          <div class="ending-summary">
+            数月后，随着佐久间恒一（Sakuma Kouichi）遗书的发现，这起事件作为“受假宗教欺骗的父亲酿成的一系列不幸惨剧”公诸于世，落下帷幕。<br>
+            五名孩童的悲剧虽然得以曝光，但委托人伊香 麻衣（Ika Mai）为何会如此逼近事件核心，其背后的真正缘由却始终无人知晓。
+          </div>
+          <div class="ending-btns">
+            <button type="button" class="end-btn" onclick="restartFromBeginning()">重新开始</button>
+            <a href="index.html" target="_blank" rel="noopener noreferrer" class="end-btn">返回收件箱</a>
+          </div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="ending-tag">NORMAL END</div>
+          <h3 class="ending-heading">『偽りの救済と途絶えた糸』</h3>
+          <div class="ending-summary">
+            数ヶ月後、発見された佐久間恒一の遺書により、事件は「偽物宗教に騙された父親による一連の不幸な事件」として世間に知られ、幕を閉じた。<br>
+            5人の子供たちの悲劇は明るみに出たものの、依頼人・伊香麻衣がなぜあれほど事件の核心に近づいていたのか、その本当の理由が明かされることはなかった。
+          </div>
+          <div class="ending-btns">
+            <button type="button" class="end-btn" onclick="restartFromBeginning()">最初からやり直す</button>
+            <a href="index.html" target="_blank" rel="noopener noreferrer" class="end-btn">受信トレイへ戻る</a>
+          </div>
+        `;
+      }
+    } else {
+      card.className = 'ending-card true';
+      if (lang === "zh") {
+        card.innerHTML = `
+          <div class="ending-tag">TRUE END</div>
+          <h3 class="ending-heading">《映照在深处的罪与魂（I AM AKI）》</h3>
+          <div class="ending-summary">
+            复活仪式早已随着施术者佐久间恒一（Sakuma Kouichi）的绝望离世而悄然成就。<br>
+            在世人皆以为“复活仪式只是无稽之谈”之际，瓜江 飒哉（Urie Souya）察觉到“伊香 麻衣（Ika Mai → I AM AKI）”这个名字与身份留下的违和感，再次向她发出了联系。<br>
+            “佐久间 亚纪（Sakuma Aki）”从一开始就靠自己的力量查明了真相，却无法亲口向世人揭开，她只是“希望大家都知道”——关于自己，以及父亲所犯下的罪孽。
+          </div>
+          <div class="ending-btns">
+            <button type="button" class="end-btn" onclick="restartFromBeginning()">重新开始</button>
+            <a href="index.html" target="_blank" rel="noopener noreferrer" class="end-btn">返回收件箱</a>
+          </div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="ending-tag">TRUE END</div>
+          <h3 class="ending-heading">『鏡合わせの罪と魂（I AM AKI）』</h3>
+          <div class="ending-summary">
+            復活の儀式は、術者・佐久間恒一の絶望死をもって密かに成就していた。<br>
+            世間が「復活の儀式はただのでたらめだ」と信じる中、瓜江颯哉は『伊香麻衣（IKA MAI → I AM AKI）』という名前と立場に残された違和感に気づき、再び彼女へ連絡を取る。<br>
+            『佐久間亜紀』は自力で真相に辿り着きながらも自ら世間に広めることができず、ただ「みんなに知られてほしかった」のだ——自分の、父親の罪を。
+          </div>
+          <div class="ending-btns">
+            <button type="button" class="end-btn" onclick="restartFromBeginning()">最初からやり直す</button>
+            <a href="index.html" target="_blank" rel="noopener noreferrer" class="end-btn">受信トレイへ戻る</a>
+          </div>
+        `;
+      }
+    }
+    chatMessages.appendChild(card);
+    scrollToBottom();
+  }
+
+  function restartFromBeginning() {
+    clearProgress();
+    location.reload();
+  }
+
+  async function clientSay(text, delay = 1000, options = {}) {
+    isBusy = true;
+    setInputMode("none");
+    typingRow.classList.add('active');
+    scrollToBottom();
+    await wait(delay);
+    typingRow.classList.remove('active');
+    addMessage('client', text, options, true);
+    isBusy = false;
+  }
+
+  async function playerSay(text, delay = 750, options = {}) {
+    isBusy = true;
+    setInputMode("none");
+    await wait(delay);
+    addMessage('player', text, options, true);
+    isBusy = false;
+  }
+
+  async function showMonologue(text, delay = 1050, textZh = null) {
+    isBusy = true;
+    setInputMode("none");
+    await wait(delay);
+    addMessage('monologue', text, { textZh }, true);
+    isBusy = false;
+  }
+
+  function buildChoiceList(choiceKey) {
+    if (choiceKey === "q1_choice") {
+      return [
+        {
+          label: "他に番組に参加して失踪者になった子がいるからです。",
+          labelZh: "因为还有其他参加过那档节目后失踪的孩子。",
+          action: async () => {
+            wrongCount = 0;
+            currentChoiceKey = null;
+            await clientSay(
+              "えっ……！？ 理子ちゃんだけじゃなくて、他にもあの番組に出たあとにいなくなった子供たちがいるんですか……！？",
+              1100,
+              { textZh: "诶……！？不只是理子，还有其他上了那档节目之后不见的孩子吗……！？" }
+            );
+            await clientSay(
+              "そんなの、偶然で片づけられる話じゃないですよね……。",
+              900,
+              { textZh: "这种事，根本不能用巧合来搪塞过去吧……" }
+            );
+            state = "q2";
+            stepBadge.textContent = formatBadgeForLang(keywordQuestions.q2.badge);
+            await clientSay(
+              "でも、その子たちがみんな『あの番組に出ていた』って、どうして分かったんですか？ **何か決定的な証拠**みたいなのが残っていたんですか？",
+              1150,
+              { textZh: "不过，您是怎么知道那些孩子都“上过那档节目”的呢？是不是留下了**什么决定性的证据**？" }
+            );
+            setInputMode("text");
+          }
+        },
+        {
+          label: "番組の視聴率が低迷していて話題作りが必要だったからです。",
+          labelZh: "因为节目收视率低迷，需要炒作话题。",
+          action: async () => {
+            await clientSay(
+              "うーん……話題作りのために幼い子供がいなくなるなんて、ちょっと考えにくいですよね……。放送記録と行方不明児童のリスト、もう一度見比べてみてください！",
+              1050,
+              {
+                isHint: true,
+                textZh: "嗯……为了炒作话题就让年幼的孩子失踪，好像不太合情理吧……请再把往期播出记录和失踪儿童名单对照看看！"
+              }
+            );
+            setInputMode("choice", "q1_choice");
+          }
+        },
+        {
+          label: "理子ちゃんのご両親がテレビ局とトラブルを起こしていたからです。",
+          labelZh: "因为理子的父母和电视台发生了纠纷。",
+          action: async () => {
+            await clientSay(
+              "新聞の記事を見る限り、理子ちゃんのご両親は番組のことに心当たりがなかったみたいですし……。理子ちゃん以外の行方不明の子たちと番組の関係を見てみてください！",
+              1050,
+              {
+                isHint: true,
+                textZh: "从新闻报道来看，理子的父母好像对节目没什么头绪……请看看理子以外的失踪孩子与节目之间的关联！"
+              }
+            );
+            setInputMode("choice", "q1_choice");
+          }
+        }
+      ];
+    }
+
+    if (choiceKey === "q12_end_choice") {
+      return [
+        {
+          label: "はい、復活できなかったと思います。",
+          labelZh: "是的，我觉得没能复活。",
+          action: () => runNormalEndSequence()
+        },
+        {
+          label: "いいえ……佐久間亜紀は、生き返っています。",
+          labelZh: "不……佐久间 亚纪已经活过来了。",
+          action: () => runTrueBranchSequence()
+        }
+      ];
+    }
+
+    if (choiceKey === "q12_b_place_choice") {
+      return [
+        {
+          label: "はい、わかっています。",
+          labelZh: "是的，我知道。",
+          action: async () => {
+            wrongCount = 0;
+            currentChoiceKey = null;
+            state = "q12_b_who";
+            await clientSay(
+              "……どこにいるんですか？ 佐久間亜紀は、今どこに……？",
+              1100,
+              { textZh: "……她在哪里？佐久间 亚纪，现在究竟在哪里……？" }
+            );
+            setInputMode("text");
+          }
+        },
+        {
+          label: "いいえ、はっきりした居場所までは……",
+          labelZh: "不，具体的下落我还……",
+          action: async () => {
+            currentChoiceKey = null;
+            await showMonologue(
+              "……いや、やっぱり俺の憶測に過ぎなかったのかもしれない。死者が蘇るなど、現実にあるはずがない。結局、復活の儀式は失敗したのだと思うことにした。",
+              1350,
+              "……算了，或许终究只是我的臆测罢了。死而复生这种事，现实中怎么可能存在。到头来，我还是认定复活仪式失败了。"
+            );
+            await playerSay(
+              "すみません、少し考えすぎていました。やはり俺の思い過ごしです……復活の儀式は失敗に終わったのだと思います。",
+              1100,
+              { textZh: "抱歉，我可能是想太多了。果然还是我多心了……复活仪式应该是失败了吧。" }
+            );
+            await runNormalEndSequence();
+          }
+        }
+      ];
+    }
+
+    return [];
+  }
+
+  function setInputMode(mode, choiceKey = null) {
+    if (mode === "text") {
+      currentChoiceKey = null;
+      choiceArea.classList.remove('active');
+      chatForm.classList.remove('hidden');
+      chatInput.disabled = false;
+      sendBtn.disabled = false;
+      saveProgress();
+      chatInput.focus();
+    } else if (mode === "choice" && choiceKey) {
+      currentChoiceKey = choiceKey;
+      const choices = buildChoiceList(choiceKey);
+      const headerLabel = pickText("▼ 返信を選択してください", "▼ 请选择回复内容");
+      chatForm.classList.add('hidden');
+      choiceArea.innerHTML = `<div class="choice-label">${headerLabel}</div>`;
+      choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.textContent = pickText(c.label, c.labelZh);
+        btn.onclick = () => {
+          if (isBusy) return;
+          addMessage('player', c.label, { textZh: c.labelZh }, true);
+          c.action();
+        };
+        choiceArea.appendChild(btn);
+      });
+      choiceArea.classList.add('active');
+      saveProgress();
+    } else {
+      currentChoiceKey = null;
+      choiceArea.classList.remove('active');
+      chatForm.classList.remove('hidden');
+      chatInput.disabled = true;
+      sendBtn.disabled = true;
+      saveProgress();
+    }
+  }
+
+  // 全12問＋分岐定義（日文・简体中文・罗马字关键词全兼容）
+  const keywordQuestions = {
+    q1: {
+      badge: "調査報告 1 / 12",
+      keywords: [
+        "はい", "関連", "関係", "ある", "つながり", "繋がり", "そう", "yes", "関わっ",
+        "是", "对", "有关", "相关", "联系", "关联", "有关系", "确实"
+      ],
+      negativeCheck: ["いいえ", "ない", "無関係", "違う", "no", "不是", "没有", "无关", "没关系"],
+      negativeReply: "えっ、本当に無関係なんでしょうか……？ もう一回だけ、番組ホームページの「これまでの放送記録」と、行方不明児童のリストを見比べてみてくれませんか？",
+      negativeReplyZh: "诶……真的没有关系吗……？请再把节目官网的“往期播出记录”和失踪儿童名单对照看看好吗？",
+      hints: [
+        "すみません、まずはっきり聞いておきたくて……。あの深夜番組と理子ちゃんの失踪って、やっぱり「関連している」んでしょうか？（「はい」か「関連している」で教えてください）",
+        "理子ちゃんが失踪する直前に「テレビ番組に出る」って言っていた件と、あの番組の放送記録を照らし合わせてみてください。何か繋がりがありますよね？"
+      ],
+      hintsZh: [
+        "不好意思，我想先确认清楚……那档深夜儿童节目和理子（Eguchi Riko）的失踪，果然还是“有关联”的吧？（回复“是”或“有关联”即可）",
+        "请把理子失踪前一天说“要上电视节目”这件事，和那档节目的播出记录对照一下，里面肯定有什么联系吧？"
+      ],
+      onCorrect: async () => {
+        await clientSay(
+          "……やっぱり、そうなんですね。あの番組のページを初めて見つけたとき、なんだか胸がざわざわして……ただの気のせいじゃなかったんだ。",
+          1150,
+          { textZh: "……果然是这样啊。第一次看到那个节目网页时，心里就莫名觉得发慌……果然不是我的错觉。" }
+        );
+        await clientSay(
+          "でも、どうして番組と失踪が関係してるって言えるんですか？",
+          900,
+          { textZh: "不过，您是怎么断定节目和失踪之间有关系的呢？" }
+        );
+        state = "q1_choice";
+        setInputMode("choice", "q1_choice");
+      }
+    },
+
+    q2: {
+      badge: "調査報告 2 / 12",
+      keywords: [
+        "データ破損", "破損", "データ", "壊れ", "消え", "文字化け", "corrupted",
+        "数据损坏", "损坏", "破损", "数据", "损毁", "缺失"
+      ],
+      hints: [
+        "うーん、それだと少し弱いかも……。番組ホームページの「これまでの放送記録」や「おたより掲示板」で、失踪した5人の子に関わる箇所だけどうなっていましたか？",
+        "放送記録の一覧を見ると、失踪した子たちの出演回だけ映像の欄が「※データ破損」になっていたはずです。その言葉を教えてもらえますか？"
+      ],
+      hintsZh: [
+        "嗯……光靠这点好像还不够有力。节目官网的“往期播出记录”或“来信留言板”里，只有涉及那5名失踪孩子的地方出现了什么异常？",
+        "看一眼播出记录表就会发现，失踪孩子参演的那几期，影像保存栏都写着“※数据损坏”。能告诉我这个词吗？"
+      ],
+      onCorrect: async () => {
+        await clientSay(
+          "『データ破損』……！ 他の回は普通に載っているのに、いなくなった子たちの記録やおたよりだけ壊れてるなんて……不自然すぎますよね。",
+          1150,
+          { textZh: "“数据损坏”……！别的期数都正常留存，偏偏不见了的孩子们相关的记录和留言全都损坏了……这也太不自然了吧。" }
+        );
+        await playerSay(
+          "ええ。放送記録の破損した日付と、行方不明児童リストの失踪時期を照らし合わせると、5人全員がぴったり一致するんです。",
+          1050,
+          { textZh: "嗯。把播出记录损坏的日期和失踪儿童数据库的失踪时间对一下，5个人全都严丝合缝地对得上。" }
+        );
+        await clientSay(
+          "5人も……。誰かが意図的に証拠を消そうとしたとしか思えませんね。",
+          950,
+          { textZh: "足足5个人……这分明就是有人故意想销毁证据。" }
+        );
+        state = "q3";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q3.badge);
+        await clientSay(
+          "じゃあ、その番組を使って子供たちを連れ去った**犯人の名前**も、もう分かっているんですか？",
+          1000,
+          { textZh: "那……利用这档节目带走孩子们的**犯人名字**，您也已经查出来了吗？" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q3: {
+      badge: "調査報告 3 / 12",
+      keywords: ["佐久間恒一", "佐久間", "さくま", "サクマ", "sakuma", "佐久间恒一", "佐久间", "kouichi"],
+      hints: [
+        "あれ、その名前は記録に見当たらないみたいです……。番組の「スタッフ・制作」ページや、一番下の著作権表記に書かれていたプロデューサーの名前を確認してみてください。",
+        "苗字は「佐久間（さくま）」という番組プロデューサー兼造形作家です。フルネームか苗字で教えてください。"
+      ],
+      hintsZh: [
+        "咦，记录里好像没有这个名字……请确认一下节目“制作人员”页面以及最下方版权声明里写着的制片人名字。",
+        "他的姓氏是“佐久间（Sakuma）”，是一位兼任造型师的节目制片人。请告诉我他的名字或姓氏。"
+      ],
+      onCorrect: async () => {
+        await clientSay(
+          "佐久間恒一……。番組の企画から着ぐるみ作りまで全部ひとりで手がけていた、あのプロデューサーさんですね。",
+          1100,
+          { textZh: "佐久间 恒一（Sakuma Kouichi）……就是从节目企划到制作人偶服全由一个人包揽的那位制片人吧。" }
+        );
+        await clientSay(
+          "おたより掲示板ではあんなに優しそうな返信を書いていたのに……信じられません。",
+          950,
+          { textZh: "在来信留言板上明明写着那么温柔的回复……真让人难以置信。" }
+        );
+        state = "q4";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q4.badge);
+        await clientSay(
+          "でも、どうしてそんな恐ろしいことをしたんでしょう？ お金目当てとかじゃなさそうですし……**一体なにが目的なんでしょうか？**",
+          1100,
+          { textZh: "可他为什么要做出这么可怕的事呢？又不像是为了图财……**他究竟有什么目的？**" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q4: {
+      badge: "調査報告 4 / 12",
+      keywords: [
+        "復活", "蘇生", "生き返", "娘", "亜紀", "蘇ら", "取り戻", "aki",
+        "复活", "苏生", "活过来", "女儿", "亚纪", "挽回", "救回"
+      ],
+      hints: [
+        "ただの誘拐にしては、狙われた子たちの条件が奇妙すぎますよね……。2000年11月の交通事故の記事や、佐久間さんの個人ブログの日誌を読んでみてください。",
+        "2000年11月の交通事故で亡くした家族——特に幼い**娘を復活させる（生き返らせる）ため**に動いていたのではないでしょうか？"
+      ],
+      hintsZh: [
+        "如果只是普通绑架，被盯上的孩子们具备的条件也太怪异了……请去查查2000年11月交通事故的新闻报道，或者看看佐久间个人博客里的日志。",
+        "他是不是为了**复活（让……活过来）**在2000年11月交通事故中去世的家人——尤其是年幼的**女儿**才这么做的？"
+      ],
+      onCorrect: async () => {
+        await clientSay(
+          "亡くなった娘さんの……復活……！？",
+          950,
+          { textZh: "让去世的女儿……复活……！？" }
+        );
+        await playerSay(
+          "ええ。2000年11月4日、徹夜明けの家族旅行中に起こした交通事故で、佐久間は妻と当時7歳だった長女・佐久間亜紀ちゃんを亡くしていました。",
+          1250,
+          { textZh: "是的。2000年11月4日，佐久间在通宵加班后出发的全家旅行途中发生车祸，失去了妻子和当时7岁的长女——佐久间 亚纪（Sakuma Aki）。" }
+        );
+        await clientSay(
+          "そんな事故があったなんて……。あまりにも痛ましいですけど……だからって、死んだ人を生き返らせるなんて。",
+          1200,
+          { textZh: "竟然发生过那样的事故……虽然太令人痛心了……可就算这样，让死去的人活过来什么的。" }
+        );
+        state = "q5";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q5.badge);
+        await clientSay(
+          "そんなでたらめみたいな話、佐久間さんは**どこから吹き込まれた**んでしょう？ 何か怪しい団体とかが裏にいたんですか？",
+          1100,
+          { textZh: "这种近乎荒谬的说法，佐久间是**从哪里听来的**？背后是不是有什么可疑团体？" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q5: {
+      badge: "調査報告 5 / 12",
+      keywords: ["縫魂教", "ほうこん", "ホウコン", "缝魂教", "houkon"],
+      hints: [
+        "その名前ではピンとこないですね……。佐久間さんのブログの鍵付きメモや、地元の掲示板『さいたま街角BBS』の過去ログに、怪しい教団の名前が出ていませんでしたか？",
+        "漢字三文字で「縫魂教（ほうこんきょう）」という教団が関わっていたはずです。その名前を教えてください。"
+      ],
+      hintsZh: [
+        "这个名字好像对不上……在佐久间博客的加密备忘录，或者本地论坛“埼玉街头BBS”的历史存档里，是不是出现过某个可疑教团的名字？",
+        "应该是一个叫“缝魂教（Houkon-kyou）”的教团牵涉其中，请告诉我这个名字。"
+      ],
+      onCorrect: async () => {
+        await clientSay(
+          "『縫魂教』……。新聞で注意喚起されていた、死者の蘇生を謳う新興団体っていうのが、その教団だったんですね……。",
+          1150,
+          { textZh: "“缝魂教”……报纸上发出警告、宣称能让死者苏生的那个新兴团体，原来就是这个教团啊……" }
+        );
+        await playerSay(
+          "ええ。佐久間の非公開メモと地元掲示板のログを辿って、教団のホームページまで見つけ出しました。",
+          950,
+          { textZh: "嗯。顺着佐久间的私密备忘录和本地论坛存档，我甚至找到了那个教团的官方网站。" }
+        );
+        await playerSay(
+          "そこに『復活の唄』という儀式が記されていたんです。亡くなった子供の肉体が残っていない場合、生前の条件と一致する**五つの属性（背丈・暦・面影・血脈・名の響き）**を持つ5人の子供を集め、魂を縫い合わせて器を作る……と。",
+          1450,
+          { textZh: "上面记载着一种叫《复活之歌》的仪式。如果逝去孩童的肉身已不复存在，就要集齐在生前属性（身高、历日、面影、血脉、名字读音）上与之相同的**五名孩童**，缝合灵魂制成容器……" }
+        );
+        await clientSay(
+          "……ひどい。そんなおぞましい儀式のために、5人もの子供たちを……。",
+          1100,
+          { textZh: "……太残忍了。为了那种毛骨悚然的仪式，居然把整整5个孩子……" }
+        );
+        await clientSay(
+          "瓜江さん、聞くのは辛いですけど、ちゃんと確認させてください。誰がどの属性の器に選ばれたのか、知っておきたいんです。",
+          1100,
+          { textZh: "瓜江先生，虽然听起来很痛苦，但我还是想确认清楚。我想知道究竟是谁被选作了哪一项属性的容器。" }
+        );
+        state = "q6";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q6.badge);
+        await clientSay(
+          "まず『復活の唄』のひとつ目、**「背丈」**の器として選ばれたのは……誰だったのでしょうか？",
+          1050,
+          { textZh: "首先是《复活之歌》的第一项——被选作**“身高”**容器的，究竟是……哪一位？" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q6: {
+      badge: "調査報告 6 / 12",
+      keywords: ["江口理子", "江口", "理子", "えぐち", "りこ", "eguchi", "riko"],
+      hints: [
+        "うーん、その子じゃないみたいです……。『背丈』ということは、亡くなった亜紀ちゃんと同じ身長の子が行方不明児童のリストに載っていませんか？",
+        "一番最初に失踪した女の子……私たちが最初に手がかりを追っていた子の記録をもう一度確認してみてください。"
+      ],
+      hintsZh: [
+        "嗯……好像不是这个孩子。“身高”的话，失踪儿童名单里是不是有和去世的亚纪身高一样的孩子？",
+        "请再核对一下最早失踪的那个女孩……也就是我们最开始追查线索的那个孩子的档案。"
+      ],
+      onCorrect: async () => {
+        await playerSay(
+          "理子ちゃんの身長は121.5cm。事故で亡くなった佐久間亜紀ちゃんと、まったく同じ背丈だったんです。",
+          1050,
+          { textZh: "理子的身高是121.5cm，和事故中去世的佐久间 亚纪完全一样。" }
+        );
+        await clientSay("…………。", 1050);
+        await clientSay(
+          "やっぱり……理子ちゃんだったんですね……。",
+          1150,
+          { textZh: "果然……还是理子啊……" }
+        );
+        await clientSay(
+          "一番最初の犠牲者が、理子ちゃんだったなんて……。ただ背丈が同じだったっていうだけで、こんな何の根拠もない物の犠牲にされるなんて……あんまりです……。",
+          1550,
+          { textZh: "第一个受害者居然就是理子……仅仅因为身高一样，就要沦为这种毫无道理的东西的牺牲品……这也太过分了……" }
+        );
+        await clientSay(
+          "ごめんなさい、瓜江さん……ちょっと、頭が真っ白になっちゃって……。",
+          1350,
+          { textZh: "对不起，瓜江先生……我稍微有点大脑一片空白……" }
+        );
+        await playerSay(
+          "……無理もないですよ。少し休憩しましょうか？ 急がなくて大丈夫ですから。",
+          1100,
+          { textZh: "……这也难怪。要不要稍微休息一下？不用着急。" }
+        );
+        await wait(1000);
+        await clientSay(
+          "……ありがとうございます、瓜江さん。優しいですね。",
+          1100,
+          { textZh: "……谢谢您，瓜江先生，您人真好。" }
+        );
+        await clientSay(
+          "でも、大丈夫です。ここで私が立ち止まったら、理子ちゃんにも他の子たちにも顔向けできないですもんね。ふぅ……ちゃんと最後まで聞かせてください。",
+          1350,
+          { textZh: "不过我没事。如果我在这里停下脚步，就没法面对理子和其他孩子们了。呼……请一定要告诉我到最后。" }
+        );
+        state = "q7";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q7.badge);
+        await clientSay(
+          "ふたつ目の**「暦（誕生日）」**が一致する器として選ばれたのは、誰だったんですか？",
+          1050,
+          { textZh: "那第二个——作为**“历日（生日）”**相符的容器被选中的，又是谁呢？" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q7: {
+      badge: "調査報告 7 / 12",
+      keywords: ["小島直哉", "小島", "直哉", "こじま", "なおや", "小岛直哉", "小岛", "kojima", "naoya"],
+      hints: [
+        "違うみたいです。『暦』っていうのは誕生日のことですよね？ 新聞に載っていた亜紀ちゃんの誕生日と、同じ日に生まれた子を探してみてください。",
+        "行方不明児童リストの中に、亜紀ちゃんとまったく同じ誕生日の男の子が載っているはずです。名前を教えてください。"
+      ],
+      hintsZh: [
+        "好像不是这位。“历日”指的是生日对吧？请找找看有没有和报道里亚纪同一天出生的孩子。",
+        "失踪儿童名单里应该有一位和亚纪生日完全相同的男孩，请告诉我他的名字。"
+      ],
+      onCorrect: async () => {
+        await playerSay(
+          "直哉くんの誕生日は10月13日。事故で亡くなった亜紀ちゃんと同じ誕生日だったんです。",
+          1000,
+          { textZh: "直哉的生日是10月13日，和事故中去世的亚纪是同一天。" }
+        );
+        await clientSay(
+          "10月13日……同じ誕生日っていうだけで狙われたなんて……。",
+          1050,
+          { textZh: "10月13日……仅仅因为生日相同就被盯上了……" }
+        );
+        state = "q8";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q8.badge);
+        await clientSay(
+          "じゃあ、みっつ目の**「面影（顔立ちの特徴）」**が一致する子に選ばれたのは誰ですか？",
+          950,
+          { textZh: "那第三个——作为**“面影（面部特征）”**相符的孩子被选中的是谁呢？" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q8: {
+      badge: "調査報告 8 / 12",
+      keywords: ["田辺春奈", "田辺", "春奈", "たなべ", "はるな", "田边春奈", "田边", "tanabe", "haruna"],
+      hints: [
+        "その子ではないみたいです。『面影』ということは、顔の特徴が亜紀ちゃんと一致している子じゃないでしょうか？ 記事とリストを照らし合わせてみてください。",
+        "新聞記事に書かれていた亜紀ちゃんの顔の特徴と同じ特徴を持つ女の子がリストにいるはずです。名前を確認してみてください。"
+      ],
+      hintsZh: [
+        "好像不是这个孩子。“面影”的话，应该是面部特征与亚纪一致的女孩吧？请对照报道和名单看看。",
+        "名单里应该有一位女孩，拥有和新闻报道里亚纪相同的面部特征，请确认一下她的名字。"
+      ],
+      onCorrect: async () => {
+        await playerSay(
+          "春奈ちゃんには『左目の下のほくろ』がありました。生前の亜紀ちゃんと同じ位置にあった顔の特徴です。",
+          1050,
+          { textZh: "春奈的“左眼下方有一颗黑痣”，和生前的亚纪长在完全相同的位置。" }
+        );
+        await clientSay(
+          "左目の下のほくろ……。そんな小さな顔の特徴まで一致する子を探し出していたなんて、ぞっとしますね……。",
+          1100,
+          { textZh: "左眼下方的黑痣……连这么细微的面部特征都要找一模一样的孩子，真是让人不寒而栗……" }
+        );
+        state = "q9";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q9.badge);
+        await clientSay(
+          "つづいて、よっつ目の**「血脈（血液型）」**が一致する器にされたのは誰ですか？",
+          950,
+          { textZh: "接下来，第四个——作为**“血脉（血型）”**相符的容器被带走的是谁呢？" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q9: {
+      badge: "調査報告 9 / 12",
+      keywords: ["高橋悠真", "高橋", "悠真", "たかはし", "ゆうま", "高桥悠真", "高桥", "takahashi", "yuuma"],
+      hints: [
+        "違うみたいです。『血脈』は血液型のことですよね。亜紀ちゃんの事故の記事に書かれていた血液型と、同じ血液型の子を探してみてください。",
+        "かなり珍しい血液型が亜紀ちゃんと一致している男の子がリストに載っているはずです。名前を教えてもらえますか？"
+      ],
+      hintsZh: [
+        "好像不是这位。“血脉”指的是血型吧？请找找看有没有和亚纪车祸报道里写的一样血型的孩子。",
+        "名单里应该有一位男孩，他的血型与亚纪一样极为罕见，能告诉我他的名字吗？"
+      ],
+      onCorrect: async () => {
+        await playerSay(
+          "悠真くんの血液型は『A型のRhマイナス』でした。事故のとき、亜紀ちゃんの輸血が間に合わなかった原因でもある極めて希少な血液型です。",
+          1150,
+          { textZh: "悠真的血型是“A型Rh阴性”，正是车祸时导致亚纪未能及时输血的那种极其稀有的血型。" }
+        );
+        await clientSay(
+          "A型のRhマイナスまで……。そこまで条件に執着するなんて、もう正気の沙汰じゃないですね……。",
+          1100,
+          { textZh: "连A型Rh阴性都对上了……执着到这种地步，已经完全不是正常人的思维了……" }
+        );
+        state = "q10";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q10.badge);
+        await clientSay(
+          "そして最後、いつつ目の**「名の響き」**が一致する器として連れ去られたのは誰ですか？",
+          950,
+          { textZh: "然后是最后一个——作为**“名字读音”**相符的容器被带走的是谁呢？" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q10: {
+      badge: "調査報告 10 / 12",
+      keywords: ["北野愛希", "北野", "愛希", "きたの", "あき", "北野爱希", "爱希", "kitano", "aki"],
+      hints: [
+        "その名前ではないようです。『名の響き』ということは、亡くなった『亜紀（あき）』ちゃんと同じ読み方の名前の子じゃないでしょうか？",
+        "漢字は違っても、読み方が『あき』になる女の子が5人の中にいるはずです。確認してみてください。"
+      ],
+      hintsZh: [
+        "好像不是这个名字。“名字读音”的话，应该是和去世的“亚纪（Aki）”读音相同的女孩吧？",
+        "这5个人里面应该有一位女孩，虽然汉字不同但读音都是“Aki”，请确认一下。"
+      ],
+      onCorrect: async () => {
+        await playerSay(
+          "愛希（あき）ちゃんです。漢字は違いますが、名前の読み方が亜紀ちゃんと同じ『あき』なんです。",
+          1000,
+          { textZh: "是北野 爱希（Kitano Aki）。虽然汉字不同，但名字的读音和佐久间 亚纪（Sakuma Aki）一样都是“Aki”。" }
+        );
+        await clientSay(
+          "読み方が同じ『あき』……。これで5人全員の役割が繋がりましたね。",
+          1050,
+          { textZh: "读音相同的“Aki”……这样5个人的角色全都串联起来了。" }
+        );
+        await clientSay(
+          "……あ、ちょっと待ってください。さっきから気になって、私の方でも『佐久間恒一』の名前で昔の新聞記事を検索してみたんですけど……。",
+          1400,
+          { textZh: "……啊，请稍等一下。我刚才一直很在意，也在自己这边用“佐久间 恒一”这个名字搜了以前的新闻报道……" }
+        );
+        await clientSay(
+          "2004年の1月に、自宅の工房で亡くなっていたんですね……。しかも、**自殺**だったなんて。",
+          1250,
+          { textZh: "他是在2004年1月于自家工坊去世的啊……而且，竟然是**自杀**。" }
+        );
+        await clientSay(
+          "記事には遺書はなかったって書いてありましたけど、瓜江さんは佐久間さんの非公開メモまで読んだんですよね？",
+          1100,
+          { textZh: "报道上写着现场没有遗书，不过瓜江先生连佐久间的私密备忘录都看过了吧？" }
+        );
+        state = "q11";
+        stepBadge.textContent = formatBadgeForLang(keywordQuestions.q11.badge);
+        await clientSay(
+          "**佐久間恒一が自殺した本当の理由**って、何だったんですか？",
+          950,
+          { textZh: "**佐久间 恒一自杀的真正原因**，究竟是什么呢？" }
+        );
+        setInputMode("text");
+      }
+    },
+
+    q11: {
+      badge: "調査報告 11 / 12",
+      keywords: [
+        "失敗", "戻らなかった", "生き返らなかった", "嘘", "絶望", "できなかった", "蘇らなかった", "叶わなかった",
+        "失败", "没回来", "没活过来", "骗人", "绝望", "没能", "未能", "没有复活", "没有苏醒"
+      ],
+      hints: [
+        "佐久間さんの日誌の最後に、手順通りにやったはずなのに約束の日を過ぎても亜紀が戻ってこない、と書き残されていましたよね。",
+        "つまり、佐久間さん自身は**「復活は失敗した」**と思い込んで絶望したのではないでしょうか？ そのように答えてみてください。"
+      ],
+      hintsZh: [
+        "佐久间日志的最后写着，明明按步骤做了，可过了约定之日亚纪还是没有回来。",
+        "也就是说，佐久间自己认定**“复活失败了”**，从而陷入绝望吧？请这样回答看看。"
+      ],
+      onCorrect: async () => {
+        await clientSay(
+          "『復活は失敗した』……そう思い込んで、絶望の末に自ら命を絶ったんですね……。",
+          1150,
+          { textZh: "认定“复活失败了”……在绝望之中结束了生命啊……" }
+        );
+        await clientSay(
+          "5人もの罪のない子供を犠牲にして、最後には何も残らなかったなんて……。",
+          1050,
+          { textZh: "牺牲了5个无辜的孩子，到最后却什么也没留下……" }
+        );
+        state = "q12";
+        stepBadge.textContent = formatBadgeForLang("調査報告 12 / 12");
+        await clientSay(
+          "……じゃあ瓜江さん、最後にこれだけ確認させてください。\n結局のところ、**「佐久間亜紀」はやっぱり復活できなかったんですよね？**",
+          1150,
+          { textZh: "……那瓜江先生，最后我只想确认这一点。\n归根结底，**“佐久间 亚纪”果然还是没能复活对吧？**" }
+        );
+
+        setInputMode("choice", "q12_end_choice");
+      }
+    },
+
+    q12_b_who: {
+      badge: "最終追及",
+      keywords: [
+        "あなた", "伊香麻衣", "いかまい", "伊香", "麻衣", "目の前", "ここ", "君", "貴方", "お前", "私", "依頼人", "ika", "mai",
+        "你", "您", "伊香麻衣", "伊香", "麻衣", "眼前", "这里", "委托人", "本人"
+      ],
+      hints: [
+        "えっ……どういうことですか？ 私の周りにそんな人はいませんよ……？ もっとはっきり名前か居場所を教えてください。",
+        "縫魂教の『裏の奥義』には『蘇った者は記憶を失ったまま現世に紛れ込み、過去の自分の痕跡を宿す』とありましたよね。私のプロフィール写真（左目の下のほくろ）や、名前（伊香麻衣）をもう一度よく見てみてください……。"
+      ],
+      hintsZh: [
+        "诶……这是什么意思？我身边没有那样的人啊……？请更明确地告诉我名字或所在地。",
+        "缝魂教的“里奥义”里写着“复生之人会在丧失记忆的状态下混入现世，并在深处留存过去的自己的痕迹”。请再仔细看看我的头像照片（左眼下方的黑痣）还有名字（伊香 麻衣 / Ika Mai）……"
+      ],
+      onCorrect: async () => {
+        await runTrueEndSequence();
+      }
+    }
+  };
+
+  async function startFreshConversation() {
+    wrongCount = 0;
+    state = "q1";
+    currentChoiceKey = null;
+    historyLog = [];
+    stepBadge.textContent = formatBadgeForLang(keywordQuestions.q1.badge);
+    saveProgress();
+
+    await clientSay(
+      "瓜江さん、お疲れ様です！ 急なお願いだったのに、本当に調べてくださってありがとうございます。",
+      850,
+      { textZh: "瓜江先生，辛苦了！这么突然的委托，真的非常感谢您愿意帮忙调查。" }
+    );
+    await clientSay(
+      "あの深夜番組のホームページを見つけてから、ずっと理子ちゃんのことが気がかりで……。",
+      950,
+      { textZh: "自从找到那个深夜儿童节目的网页后，我就一直放不下理子的事……" }
+    );
+    await playerSay(
+      "いえ、ひと通り資料は確認できましたよ。かなり奇妙な繋がりが見えてきました。",
+      800,
+      { textZh: "没关系，相关资料我都看了一遍，确实发现了一些相当蹊跷的关联。" }
+    );
+    await clientSay(
+      "本当ですか……！？ よかった、私ひとりじゃ怖くてこれ以上追えなくて。\nさっそくなんですけど……やっぱり、**あの子供番組と理子ちゃんの失踪って関連しているんでしょうか？**",
+      1150,
+      { textZh: "真的吗……！？太好了，我一个人实在害怕，不敢再往下查了。\n那我直说了……果然，**那个儿童节目和理子的失踪有关联吗？**" }
+    );
+    setInputMode("text");
+  }
+
+  function restoreFromSave(saved) {
+    fastMode = Boolean(saved.fastMode);
+    updateSpeedButtonText();
+    wrongCount = Number(saved.wrongCount) || 0;
+    state = saved.state || "q1";
+    currentChoiceKey = saved.choiceKey || null;
+    historyLog = saved.history.slice();
+
+    if (saved.badgeText) {
+      stepBadge.textContent = formatBadgeForLang(saved.badgeText);
+    }
+
+    const hasTimeSkip = saved.history.some(item => item.type === "divider" && item.label.includes("数ヶ月後"));
+    if (hasTimeSkip && stepBadge.textContent.includes("TRUE")) {
+      isOfflineAfterTimeSkip = true;
+      updateStatusBarText();
+    }
+
+    if (state === "finished" || stepBadge.textContent.includes("TRUE")) {
+      chatApp.classList.add('cursed-chat');
+    }
+
+    saved.history.forEach(item => {
+      if (item.type === "divider") {
+        renderDivider(item.label, item.labelZh);
+      } else if (item.type === "msg") {
+        renderMessage(item.sender, item.text, {
+          time: item.time,
+          isHint: item.isHint,
+          textZh: item.textZh
+        });
+      } else if (item.type === "anagram") {
+        renderAnagramCard(true);
+      } else if (item.type === "ending") {
+        renderEndingCard(item.kind);
+      }
+    });
+
+    if (state === "finished") {
+      setInputMode("none");
+    } else if (currentChoiceKey) {
+      setInputMode("choice", currentChoiceKey);
+    } else {
+      setInputMode("text");
+    }
+  }
+
+  function refreshRenderedUiForLang() {
+    const lang = getLang();
+    updateSpeedButtonText();
+    updateStatusBarText();
+    stepBadge.textContent = formatBadgeForLang(stepBadge.textContent, lang);
+
+    const initDiv = document.getElementById('initial-divider-label');
+    if (initDiv) {
+      initDiv.textContent = lang === "zh" ? "调查报告当日" : "調査報告当日";
+    }
+
+    if (promptCardEl) {
+      const saved = loadProgress();
+      const labelInfo = saved ? formatBadgeForLang(saved.badgeText || saved.state || "進行中", lang) : "";
+      const countInfo = saved ? saved.history.length : 0;
+      promptCardEl.querySelector('.save-prompt-title').textContent = lang === "zh"
+        ? "检测到上次的调查记录"
+        : "前回の調査記録が見つかりました";
+      promptCardEl.querySelector('.save-prompt-meta').textContent = lang === "zh"
+        ? `当前进度：${labelInfo}（共 ${countInfo} 条记录）`
+        : `到達地点：${labelInfo}（メッセージ ${countInfo} 件）`;
+      promptCardEl.querySelector('#btn-continue-save').textContent = lang === "zh"
+        ? "继续上次的调查"
+        : "続きから再開する";
+      promptCardEl.querySelector('#btn-discard-save').textContent = lang === "zh"
+        ? "重新开始"
+        : "最初からやり直す";
+    }
+
+    document.querySelectorAll('.date-divider').forEach(div => {
+      if (div.id === 'initial-divider-label') return;
+      const span = div.querySelector('span');
+      if (span && div.dataset.labelJa) {
+        span.textContent = lang === "zh" ? (div.dataset.labelZh || div.dataset.labelJa) : div.dataset.labelJa;
+      }
+    });
+
+    document.querySelectorAll('.msg-row').forEach(row => {
+      const bubble = row.querySelector('.bubble');
+      if (bubble && row.dataset.textJa) {
+        const rawText = lang === "zh" ? (row.dataset.textZh || row.dataset.textJa) : row.dataset.textJa;
+        bubble.innerHTML = rawText.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+      }
+      const senderEl = row.querySelector('.msg-sender');
+      if (senderEl) {
+        senderEl.textContent = lang === "zh" ? "伊香 麻衣（Ika Mai）" : "伊香 麻衣";
+      }
+      const avatarEl = row.querySelector('.msg-avatar');
+      if (avatarEl) {
+        avatarEl.title = lang === "zh" ? "点击放大头像" : "写真を拡大";
+      }
+    });
+
+    document.querySelectorAll('.inchat-anagram').forEach(ana => {
+      const isFlipped = ana.dataset.flipped === "1";
+      const sub = ana.querySelector('.anagram-sub');
+      if (sub) {
+        sub.textContent = isFlipped
+          ? (lang === "zh" ? "I AM AKI（我就是、亚纪）" : "I AM AKI（私は、亜紀）")
+          : "IKA MAI → ？？？";
+      }
+    });
+
+    if (currentChoiceKey) {
+      const choices = buildChoiceList(currentChoiceKey);
+      const labelEl = choiceArea.querySelector('.choice-label');
+      if (labelEl) {
+        labelEl.textContent = lang === "zh" ? "▼ 请选择回复内容" : "▼ 返信を選択してください";
+      }
+      const btns = choiceArea.querySelectorAll('.choice-btn');
+      btns.forEach((btn, idx) => {
+        if (choices[idx]) {
+          btn.textContent = pickText(choices[idx].label, choices[idx].labelZh);
+        }
+      });
+    }
+
+    const existingEnding = chatMessages.querySelector('.ending-card');
+    if (existingEnding && existingEnding.dataset.endingKind) {
+      const kind = existingEnding.dataset.endingKind;
+      existingEnding.remove();
+      renderEndingCard(kind);
+    }
+  }
+
+  // 初期表示：セーブデータがあれば復元確認を表示、なければ新規開始
+  window.addEventListener('DOMContentLoaded', async () => {
+    refreshRenderedUiForLang();
+    const saved = loadProgress();
+    if (saved) {
+      setInputMode("none");
+      const lang = getLang();
+      const promptCard = document.createElement('div');
+      promptCard.className = 'save-prompt-card';
+      promptCardEl = promptCard;
+      const labelInfo = formatBadgeForLang(saved.badgeText || saved.state || "進行中", lang);
+      promptCard.innerHTML = `
+        <div class="save-prompt-title">${lang === "zh" ? "检测到上次的调查记录" : "前回の調査記録が見つかりました"}</div>
+        <div class="save-prompt-meta">${lang === "zh"
+          ? `当前进度：${labelInfo}（共 ${saved.history.length} 条记录）`
+          : `到達地点：${labelInfo}（メッセージ ${saved.history.length} 件）`}</div>
+        <div class="save-prompt-btns">
+          <button type="button" class="save-btn-continue" id="btn-continue-save">${lang === "zh" ? "继续上次的调查" : "続きから再開する"}</button>
+          <button type="button" class="save-btn-restart" id="btn-discard-save">${lang === "zh" ? "重新开始" : "最初からやり直す"}</button>
+        </div>
+      `;
+      chatMessages.appendChild(promptCard);
+      scrollToBottom();
+
+      document.getElementById('btn-continue-save').addEventListener('click', () => {
+        promptCard.remove();
+        promptCardEl = null;
+        restoreFromSave(saved);
+      });
+
+      document.getElementById('btn-discard-save').addEventListener('click', () => {
+        promptCard.remove();
+        promptCardEl = null;
+        clearProgress();
+        startFreshConversation();
+      });
+    } else {
+      await startFreshConversation();
+    }
+  });
+
+  if (window.ArgI18n) {
+    window.ArgI18n.onLangChange(() => {
+      refreshRenderedUiForLang();
+    });
+  }
+
+  chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isBusy) return;
+
+    const raw = chatInput.value.trim();
+    if (!raw) return;
+
+    addMessage('player', raw, {}, true);
+    chatInput.value = "";
+
+    const norm = normalize(raw);
+    const qObj = keywordQuestions[state];
+    if (!qObj) return;
+
+    if (qObj.negativeCheck && qObj.negativeCheck.some(nw => norm === normalize(nw) || norm.includes(normalize(nw)))) {
+      await clientSay(qObj.negativeReply, 950, {
+        isHint: true,
+        textZh: qObj.negativeReplyZh
+      });
+      setInputMode("text");
+      return;
+    }
+
+    const matched = qObj.keywords.some(kw => norm.includes(normalize(kw)));
+    if (matched) {
+      wrongCount = 0;
+      await qObj.onCorrect();
+    } else {
+      const idx = Math.min(wrongCount, qObj.hints.length - 1);
+      wrongCount++;
+      await clientSay(qObj.hints[idx], 950, {
+        isHint: true,
+        textZh: qObj.hintsZh ? qObj.hintsZh[idx] : qObj.hints[idx]
+      });
+      setInputMode("text");
+    }
+  });
+
+  // =========================================================
+  // ルートA：ノーマルエンド演出（数ヶ月後の会話含む）
+  // =========================================================
+  async function runNormalEndSequence() {
+    state = "finished";
+    currentChoiceKey = null;
+    stepBadge.textContent = formatBadgeForLang("調査完了");
+    await clientSay(
+      "……そうよね。死んだ人間が生き返るなんて、やっぱりあり得ない話だものね。",
+      1150,
+      { textZh: "……也是呢。死去的人怎么可能复活，果然还是天方夜谭啊。" }
+    );
+    await clientSay(
+      "佐久間恒一は狂気の末に5人の罪のない子供を犠牲にして、最後には絶望して自ら命を絶った……。すべてはただの悲劇だったんだ。",
+      1400,
+      { textZh: "佐久间 恒一在痴狂之中牺牲了5个无辜的孩子，最后又在绝望中结束了自己的生命……这一切终究只是一场悲剧。" }
+    );
+    await clientSay(
+      "これで私の中のモヤモヤも、ようやく整理がつきそうです。長い間付き合ってくださって、本当にありがとうございました。お元気で、瓜江さん。",
+      1350,
+      { textZh: "这样一来，我心里的纠结总算也能理清了。陪我查了这么久，真的非常感谢。保重，瓜江先生。" }
+    );
+    await playerSay(
+      "こちらこそ。何かあればまたいつでも連絡してくださいね。",
+      850,
+      { textZh: "我才要谢谢您。以后有什么事随时联系我。" }
+    );
+
+    await wait(1500);
+    addDivider("―― 数ヶ月後 ――", "―― 数月后 ――", true);
+    await wait(1100);
+
+    await clientSay(
+      "瓜江さん、お久しぶりです！ 伊香です。覚えていらっしゃいますか？",
+      1100,
+      { time: "14:20", textZh: "瓜江先生，好久不见！我是伊香 麻衣，您还记得我吗？" }
+    );
+    await playerSay(
+      "お久しぶりです、伊香さん。どうされましたか？",
+      750,
+      { time: "14:21", textZh: "好久不见，伊香小姐。有什么事吗？" }
+    );
+    await clientSay(
+      "実は、あれから警察の再捜査が進んで、佐久間恒一の工房の奥から**遺書**が見つかったんです。",
+      1300,
+      { time: "14:21", textZh: "其实，那之后警方推进了重新调查，在佐久间 恒一工坊深处找到了**遗书**。" }
+    );
+    await clientSay(
+      "遺書の中には、自分が子供番組を利用して5人の子供を犠牲にし、娘を復活させようとしたこと、けれど結局復活はできず、深い絶望と罪悪感の中で命を絶ったことが全部書かれていたそうです。",
+      1600,
+      { time: "14:22", textZh: "听说遗书里把一切都写出来了——他利用儿童节目牺牲了5个孩子，想让女儿复活，可最终没能复活，在深深的绝望与负罪感中结束了生命。" }
+    );
+    await clientSay(
+      "この事件も大きく報道されて、『偽物宗教に騙された父親による一連の不幸な事件』ということで一応の決着がつきました。理子ちゃんたちのご家族にも、ようやく事実が伝わったみたいです。",
+      1550,
+      { time: "14:22", textZh: "这起案件也受到了广泛报道，作为“受假宗教欺骗的父亲酿成的一系列不幸事件”算是有了一个交代。理子等孩子们的家人，好像也终于知道了真相。" }
+    );
+    await clientSay(
+      "あのとき瓜江さんに相談して、本当によかったです。改めてお礼が言いたくて連絡しました。ありがとうございました！",
+      1350,
+      { time: "14:23", textZh: "当时能找您商量真是太好了。特意联系您想再当面道声谢，非常感谢！" }
+    );
+
+    await wait(1200);
+    renderEndingCard("normal");
+    historyLog.push({ type: "ending", kind: "normal" });
+    saveProgress();
+  }
+
+  // =========================================================
+  // ルートB：真実追及分岐（第12問「いいえ」→ 居場所確認）
+  // =========================================================
+  async function runTrueBranchSequence() {
+    stepBadge.textContent = formatBadgeForLang("真実追及");
+    await clientSay(
+      "……え？ 今、なんて言いました？\nじゃあ、佐久間亜紀が今もどこかで生きているっていうことですか？",
+      1150,
+      { textZh: "……诶？您刚才说什么？\n这么说，佐久间 亚纪至今还活在某个地方吗？" }
+    );
+    await playerSay(
+      "ええ、そうだと思います。",
+      850,
+      { textZh: "嗯，我是这么认为的。" }
+    );
+    await clientSay(
+      "そ、そんな馬鹿な……だって、佐久間さんは失敗したと思って自殺したんですよね？ ……まさか瓜江さん、**佐久間亜紀の居場所**がわかっているんですか？",
+      1250,
+      { textZh: "怎、怎么可能……明明佐久间以为失败才自杀的啊？……难道瓜江先生，您已经知道**佐久间 亚纪的下落**了吗？" }
+    );
+
+    setInputMode("choice", "q12_b_place_choice");
+  }
+
+  // =========================================================
+  // ルートC：トゥルーエンド演出
+  // =========================================================
+  async function runTrueEndSequence() {
+    state = "finished";
+    currentChoiceKey = null;
+    stepBadge.textContent = formatBadgeForLang("TRUE END");
+    chatApp.classList.add('cursed-chat');
+
+    await playerSay(
+      "佐久間亜紀は、今俺とやり取りをしている——**あなた自身（伊香麻衣）**だ。",
+      1050,
+      { textZh: "佐久间 亚纪（Sakuma Aki），就是现在正和我对话的——**你自己（伊香 麻衣 / Ika Mai）**。" }
+    );
+    await playerSay(
+      "縫魂教の『裏の奥義』にはこう書かれていた。『術者が儀式は失敗したと絶望して自ら命を絶ったとき、最後の仕上げが完了し、蘇った者は記憶を失ったまま現世に紛れ込む。その奥底には過去の自分の痕跡が残る』と。",
+      1550,
+      { textZh: "缝魂教的“里奥义”里是这样写的：“当施术者因认定仪式失败而绝望自尽之时，最后的收尾方告完成，复生之人将在丧失记忆的状态下混入现世，并在深处留存过去的自己的痕迹”。" }
+    );
+    await playerSay(
+      "このチャットアプリのアイコン写真を見たときから、ずっと引っかかっていたんだ。あなたの**左目の下にあるほくろ**——生前の亜紀ちゃんにも、同じ『左目の下のほくろ』があった。",
+      1550,
+      { textZh: "从看到这个聊天软件头像照片的那一刻起，我就一直觉得不对劲。你**左眼下方的那颗黑痣**——生前的亚纪左眼下方，也有一颗一模一样的黑痣。" }
+    );
+    await playerSay(
+      "それに、あなたの名前『伊香 麻衣（IKA MAI）』の文字を並べ替えると——",
+      1300,
+      { textZh: "而且，把你名字的罗马字“伊香 麻衣（IKA MAI）”重新排列组合——" }
+    );
+
+    await wait(900);
+    renderAnagramCard(false);
+    scrollToBottom();
+
+    await wait(1400);
+    const targetChars = ["I", "\u00A0", "A", "M", "\u00A0", "A", "K", "I"];
+    const lettersBox = document.getElementById('anagram-letters');
+    lettersBox.innerHTML = "";
+    targetChars.forEach((ch, idx) => {
+      const span = document.createElement('span');
+      span.className = 'letter-tile';
+      span.textContent = ch;
+      lettersBox.appendChild(span);
+      setTimeout(() => span.classList.add('flipped'), idx * 100);
+    });
+    const anaContainer = lettersBox.closest('.inchat-anagram');
+    if (anaContainer) {
+      anaContainer.dataset.flipped = "1";
+    }
+    document.getElementById('anagram-sub').textContent = getLang() === "zh"
+      ? "I AM AKI（我就是、亚纪）"
+      : "I AM AKI（私は、亜紀）";
+    historyLog.push({ type: "anagram" });
+    saveProgress();
+
+    await wait(1750);
+    await clientSay("…………っ！！", 1000, { textZh: "…………呃！！" });
+    await clientSay(
+      "あ……頭が、割れそう……！ ブレーキの音……ガラスが砕ける衝撃……それに、私を呼ぶお父さんの声……！",
+      1500,
+      { textZh: "啊……头好痛，像要裂开一样……！刹车的声音……玻璃碎裂的冲击……还有，爸爸呼唤我的声音……！" }
+    );
+    await clientSay(
+      "……そういえば、私の誕生日も……10月13日だ……！",
+      1300,
+      { textZh: "……说起来，我的生日也是……10月13日……！" }
+    );
+    await clientSay(
+      "思い出した……私、佐久間亜紀だ……！ すべての記憶が、今、蘇ったわ……！",
+      1400,
+      { textZh: "想起来了……我就是佐久间 亚纪（Sakuma Aki）……！所有的记忆，在这一刻全都复苏了……！" }
+    );
+    await clientSay(
+      "瓜江さん、私に本当の私を思い出させてくれて……本当に、本当にありがとう……！",
+      1350,
+      { textZh: "瓜江先生，谢谢您帮我想起了真正的自己……真的，真的非常感谢……！" }
+    );
+
+    await wait(1900);
+    addDivider("―― 数ヶ月後 ――", "―― 数月后 ――", true);
+    isOfflineAfterTimeSkip = true;
+    updateStatusBarText();
+    await wait(1250);
+
+    await showMonologue(
+      "あれから数ヶ月が経った。\n佐久間恒一の犯行と縫魂教の存在は世間に暴露され、連日ニュースで大きく報じられた。だが世間の人々は、復活の儀式などただのでたらめだと信じていた。",
+      1500,
+      "那之后又过去了几个月。\n佐久间 恒一的罪行和缝魂教的存在被公之于众，连日来在新闻中被大篇幅报道。但世人却都深信，所谓复活仪式不过是无稽之谈。"
+    );
+    await showMonologue(
+      "平穏な日常に戻ったある夜、俺はふと、ずっと胸の奥に引っかかっていた『違和感』の正体に気づいてしまった。",
+      1450,
+      "在重归平静的某个夜晚，我突然察觉到了那个一直卡在心底的“违和感”究竟是什么。"
+    );
+    await showMonologue(
+      "——もし本当に記憶を失っていたのなら、なぜ彼女はわざわざ『I AM AKI』のアナグラムである『伊香麻衣』という名前にしたのか。\nそういえば、当時の失踪記事で取材を受けていた理子ちゃんの『小学校の親友』も、彼女とは別人だった。",
+      1850,
+      "——如果她真的失去了记忆，为什么会刻意用“I AM AKI”的变体取名？\n说起来，当年失踪报道里接受采访的理子的“小学好友”，和她也根本不是同一个人。"
+    );
+    await showMonologue(
+      "やっぱり、『佐久間亜紀』は最初から自力で真相に辿り着いていたのだ。けれど、自分自身の口からは真相を世間に広げることができなかった。\n『佐久間亜紀』は、ただ——「みんなに知られてほしかった」のだ。自分の、父親の罪を。",
+      2150,
+      "果然，“佐久间 亚纪”从一开始就靠自己的力量查清了真相。只不过，她无法由自己亲口向世人揭开这一切。\n“佐久间 亚纪”只是——“希望大家知道”。关于她自己，以及父亲所犯下的罪孽。"
+    );
+
+    await playerSay(
+      "……伊香さん。いや、佐久間亜紀さん。",
+      1150,
+      { time: "22:18", textZh: "……伊香小姐。不，应该叫你佐久间 亚纪小姐。" }
+    );
+    await playerSay(
+      "ひとつだけ、ずっと気になっていたことがあるんだ。本当に記憶を失っていたなら、なぜ『I AM AKI』を並べ替えた『伊香麻衣』なんて名前を名乗っていたんだ？",
+      1600,
+      { time: "22:18", textZh: "有一件事我一直很在意。如果你真的失忆了，为什么要用从“I AM AKI”变体而来的名字？" }
+    );
+    await playerSay(
+      "君は最初からすべてを知っていて、俺に真相を暴かせたかったんじゃないのか？",
+      1400,
+      { time: "22:19", textZh: "你是不是从一开始就知道一切，只是想借我的手把真相揭露出来？" }
+    );
+
+    await wait(1550);
+    isOfflineAfterTimeSkip = false;
+    updateStatusBarText();
+    await clientSay(
+      "……やっぱり、瓜江さんには隠し通せませんでしたね。",
+      1450,
+      { time: "22:20", textZh: "……果然，还是瞒不过您呢。" }
+    );
+    await clientSay(
+      "私からは、誰にも言えなかったから。……お父さんが5人の子を犠牲にして犯した罪を、このまま闇の中に埋もれさせたままにはできなかったんです。",
+      1650,
+      { time: "22:21", textZh: "因为由我亲口说出来，谁也不会相信……爸爸牺牲5个孩子犯下的罪孽，我不能就这么让它永远埋藏在黑暗里。" }
+    );
+    await clientSay(
+      "みんなに知ってもらえて、よかった。本当に、ありがとうございました、瓜江さん。",
+      1450,
+      { time: "22:21", textZh: "能让大家知道，太好了。真的，非常感谢您，瓜江先生。" }
+    );
+
+    await wait(1250);
+    renderEndingCard("true");
+    historyLog.push({ type: "ending", kind: "true" });
+    saveProgress();
+  }
+</script>
+
+</body>
+</html>
