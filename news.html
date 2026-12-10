@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ja="埼玉中央日報 過去記事アーカイブ検索（1995-2010）"
+         data-zh="埼玉中央日报 历史报道档案检索（1995-2010）">
+    埼玉中央日報 過去記事アーカイブ検索（1995-2010）
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f2f2ef;
+      color: #1a1a1a;
+      font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .archive-header {
+      background-color: #1f2933;
+      color: #ffffff;
+      border-bottom: 4px solid #8b0000;
+      padding: 16px 130px 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .paper-brand {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", "SimSun", serif;
+      font-size: 23px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+    }
+
+    .db-label {
+      font-size: 12px;
+      color: #cbd5e1;
+      background-color: #334155;
+      padding: 3px 10px;
+      border-radius: 2px;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 22px auto;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 24px;
+    }
+
+    .guide-text {
+      font-size: 13px;
+      color: #4b5563;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      background-color: #f3f4f6;
+      border: 1px solid #cbd5e1;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 12px;
+      font-size: 14px;
+      border: 1px solid #94a3b8;
+      background-color: #ffffff;
+    }
+
+    .search-btn {
+      padding: 9px 22px;
+      background-color: #1f2933;
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .search-btn:hover {
+      background-color: #334155;
+    }
+
+    .clear-btn {
+      padding: 9px 14px;
+      background-color: #ffffff;
+      color: #374151;
+      border: 1px solid #94a3b8;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .clear-btn:hover {
+      background-color: #e5e7eb;
+    }
+
+    .search-hint {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 8px;
+    }
+
+    .status-bar {
+      font-size: 13px;
+      font-weight: bold;
+      color: #374151;
+      border-bottom: 2px solid #1f2933;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: #6b7280;
+      font-size: 13px;
+      border: 1px dashed #d1d5db;
+    }
+
+    .result-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px 0;
+    }
+
+    .result-item {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 10px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .result-item:hover {
+      background-color: #f8fafc;
+    }
+
+    .result-item.selected {
+      background-color: #fef2f2;
+      border-left: 4px solid #8b0000;
+    }
+
+    .result-meta {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 3px;
+    }
+
+    .result-headline {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", "SimSun", serif;
+      font-size: 17px;
+      font-weight: bold;
+      color: #111827;
+      text-decoration: underline;
+    }
+
+    .result-snippet {
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 4px;
+    }
+
+    .article-viewer {
+      display: none;
+      background-color: #fcfbf7;
+      border: 1px solid #9ca3af;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      padding: 24px 28px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .article-viewer.active {
+      display: block;
+    }
+
+    .clipping-header {
+      border-bottom: 2px solid #111827;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+
+    .clipping-meta {
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    .clipping-title {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", "SimSun", serif;
+      font-size: 22px;
+      font-weight: bold;
+      line-height: 1.4;
+      color: #111827;
+      margin: 0;
+    }
+
+    .clipping-photo {
+      float: right;
+      width: 240px;
+      margin: 4px 0 14px 22px;
+      padding: 6px;
+      background-color: #ffffff;
+      border: 1px solid #b8b8b0;
+    }
+
+    .clipping-photo img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: contrast(104%) saturate(88%);
+    }
+
+    .clipping-caption {
+      font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #374151;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dotted #cbd5e1;
+    }
+
+    .clipping-body {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", "SimSun", serif;
+      font-size: 15px;
+      line-height: 1.95;
+      color: #1f2937;
+    }
+
+    .clipping-body p {
+      margin: 0 0 14px 0;
+      text-indent: 1.5em;
+    }
+
+    .related-ref-box {
+      clear: both;
+      margin-top: 18px;
+      padding: 12px 14px;
+      background-color: #f3f1eb;
+      border: 1px solid #b8b2a6;
+      border-left: 4px solid #8b0000;
+      font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+    }
+
+    .related-ref-box a {
+      color: #8b0000;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    .related-ref-box a:hover {
+      background-color: #fee2e2;
+    }
+
+    .archive-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      padding: 16px 10px 32px;
+    }
+
+    @media (max-width: 640px) {
+      .archive-header {
+        padding: 16px 120px 16px 14px;
+      }
+      .article-viewer {
+        padding: 18px 16px;
+      }
+      .clipping-photo {
+        float: none;
+        width: 100%;
+        max-width: 280px;
+        margin: 0 auto 16px auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="archive-header">
+  <div class="header-inner">
+    <div class="paper-brand"
+         data-ja="埼玉中央日報 過去記事データベース"
+         data-zh="埼玉中央日报 历史报道数据库">
+      埼玉中央日報 過去記事データベース
+    </div>
+    <div class="db-label"
+         data-ja="報道資料室 端末専用検索システム（1995年〜2010年収録）"
+         data-zh="新闻资料室 终端专用检索系统（收录1995年〜2010年）">
+      報道資料室 端末専用検索システム（1995年〜2010年収録）
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="guide-text" data-lang="ja">
+    朝刊・夕刊の地域社会面・文化・スポーツ面バックナンバーをキーワードで全文検索できます。<br>
+    調べたい人名、地名、事件・事故、番組名などのキーワードを入力して「検索」を押してください。
+  </div>
+  <div class="guide-text" data-lang="zh">
+    可通过关键词对早报、晚报的地方社会版、文化版及体育版过刊进行全文检索。<br>
+    请输入想要查询的人名、地名、事件/事故或节目名称等关键词，然后点击“搜索”。
+  </div>
+
+  <div class="search-box">
+    <div class="search-row">
+      <input type="text" id="keyword-input" class="search-input"
+             data-placeholder-ja="キーワードを入力"
+             data-placeholder-zh="请输入关键词"
+             placeholder="キーワードを入力"
+             onkeydown="if(event.key==='Enter') executeSearch();">
+      <button type="button" id="search-btn" class="search-btn" onclick="executeSearch()"
+              data-ja="検索" data-zh="搜索">検索</button>
+      <button type="button" id="clear-btn" class="clear-btn" onclick="clearSearch()"
+              data-ja="クリア" data-zh="清除">クリア</button>
+    </div>
+    <div class="search-hint"
+         data-ja="※関連語句や複数キーワード（スペース区切り）での検索に対応しています。"
+         data-zh="※支持关联词及多关键词（空格分隔）检索。">
+      ※関連語句や複数キーワード（スペース区切り）での検索に対応しています。
+    </div>
+  </div>
+
+  <div class="status-bar" id="status-bar">検索待機中</div>
+
+  <div id="empty-state" class="empty-state">
+    上の検索ボックスにキーワードを入力すると、該当する過去の新聞記事が表示されます。
+  </div>
+
+  <ul class="result-list" id="result-list"></ul>
+
+  <article class="article-viewer" id="article-viewer">
+    <div class="clipping-header">
+      <div class="clipping-meta" id="view-meta"></div>
+      <h2 class="clipping-title" id="view-title"></h2>
+    </div>
+    <div id="view-photo-container"></div>
+    <div class="clipping-body" id="view-body"></div>
+    <div id="view-link-container"></div>
+  </article>
+</main>
+
+<footer class="archive-footer">
+  Copyright (C) Saitama Chuo Nippo Co., Ltd. Archive System.
+</footer>
+
+<script src="i18n.js"></script>
+<script>
+  const articles = [
+    {
+      id: "ART-19991014-01",
+      date: "1999年（平成11年）10月14日 夕刊 芸能・番組面（8面）",
+      dateZh: "1999年（平成11年）10月14日 晚报 娱乐・节目版（第8版）",
+      title: "【地元テレビ人列伝】深夜の心霊バラエティーが異例のヒット テレビ武州・佐久間恒一プロデューサーに聞く",
+      titleZh: "【本地电视人列传】深夜灵异综艺创下罕见收视热潮 专访武州电视台制片人佐久间恒一",
+      snippet: "県内のローカル局・テレビ武州で毎週金曜深夜に放送中の心霊・オカルトバラエティー番組『真夜中の怪異ファイル』が若者を中心に人気を集めている……",
+      snippetZh: "由县内地方台武州电视台每周五深夜播出的灵异怪谈综艺节目《午夜怪异档案》在年轻人中掀起了一股罕见的收视热潮……",
+      image: "interview.jpg",
+      caption: "スタジオで取材に応じるプロデューサーの佐久間恒一さん（当時３３）",
+      captionZh: "在演播室接受采访的制片人佐久间恒一（Sakuma Kouichi，时年33岁）",
+      tags: "佐久間 恒一 佐久间 sakuma kouichi プロデューサー 制片人 バラエティ バラエティー 综艺 心霊 灵异 オカルト 怪谈 番組 节目 テレビ武州 武州电视台 インタビュー 专访 取材 采访 ブログ 博客 日記 日记 個人サイト 过去 经历 真夜中の怪異ファイル 午夜怪异档案",
+      externalLink: {
+        label: "番組制作の裏話や日常を綴る佐久間恒一さんの個人ブログ",
+        labelZh: "记录节目制作幕后与日常生活的佐久间恒一（Sakuma Kouichi）个人博客",
+        url: "blog.html",
+        text: "http://sakuma-diary.jp/blog.html （佐久間恒一の個人ブログを開く）",
+        textZh: "http://sakuma-diary.jp/blog.html （打开佐久间恒一的个人博客）"
+      },
+      paragraphs: [
+        "県内のローカル局・テレビ武州で毎週金曜深夜に放送中の心霊・オカルト系バラエティー番組『真夜中の怪異ファイル』が、学生や深夜労働者を中心に異例の人気を集めている。企画・演出から小道具の造形までを一手に担うのが、番組プロデューサーの佐久間恒一さん（３３）だ。",
+        "「低予算のローカル局だからこそ、大掛かりなセットに頼らず、県内に伝わる怪談や民間伝承を足で稼いで取材しています。怖がらせるだけでなく、人が何かを信じてしまう心の揺らぎを面白く描きたい」と佐久間さんは笑顔で語る。",
+        "番組の編集作業で連日局に泊まり込むことも少なくないというが、私生活では妻と小学生になる愛娘の良き父親でもある。「忙しい合間を縫って家族と過ごす時間が一番の原動力。最近はインターネット上に個人ブログも開設して、番組制作の合間に家族との何気ない日常を書き留めています」と目を細めた。"
+      ],
+      paragraphsZh: [
+        "由县内地方台武州电视台每周五深夜播出的灵异怪谈类综艺节目《午夜怪异档案》，在学生群体与夜班族中收获了罕见的高人气。从企划、导演到道具造型全权一手包办的，正是该节目制片人佐久间恒一（Sakuma Kouichi，33岁）。",
+        "“正因为是低预算的地方电视台，我们才不依赖大型布景，而是靠双脚实地走访县内流传的怪谈与民间传说。我不只想单纯吓唬观众，更想有趣地描绘出人之所以会去相信某件事物时的内心动摇。”佐久间笑着说道。",
+        "尽管经常因节目剪辑工作连日留宿电视台，但私下里他也是妻子与刚上小学的爱女眼中的好父亲。“在忙碌之余抽空陪伴家人，是我最大的动力。最近我还在网上开通了个人博客，在制作节目的间隙记录和家人在一起的平淡日常。”他眯起眼睛微笑着说。"
+      ]
+    },
+    {
+      id: "ART-20001105-02",
+      date: "2000年（平成12年）11月5日 朝刊 地域社会面（14面）",
+      dateZh: "2000年（平成12年）11月5日 早报 地方社会版（第14版）",
+      title: "秩父市内の県道で乗用車が道路脇の防護壁に衝突 母娘２人が死亡、運転の父親は軽傷",
+      titleZh: "秩父市内县道发生轿车撞击路边护墙事故 母女2人死亡、驾车父亲受轻伤",
+      snippet: "４日午前１０時１５分ごろ、秩父市内の県道カーブで、浦和市桜木町３丁目のテレビ番組プロデューサー、佐久間恒一さん（当時３４）運転の乗用車が道路脇のコンクリート防護壁に衝突した……",
+      snippetZh: "4日上午10时15分许，在秩父市内某县道弯道处，家住浦和市樱木町3丁目的电视节目制片人佐久间恒一（时年34岁）驾驶轿车撞上路边混凝土护墙……",
+      image: "aki_family.jpg",
+      caption: "事故で亡くなった佐久間悦子さん（右）と長女の亜紀ちゃん（親族提供）",
+      captionZh: "在事故中遇难的佐久间悦子（Sakuma Etsuko，右）与长女亚纪（Sakuma Aki）（亲属提供）",
+      tags: "佐久間 恒一 佐久间 悦子 亜紀 亚纪 あき aki etsuko kouichi 交通事故 事故 车祸 車 衝突 撞击 居眠り 疲劳驾驶 徹夜 熬夜 残業 加班 家族旅行 旅行 死亡 浦和 桜木町 樱木町 秩父 11月4日 11月5日 2000年 平成12年 娘 女儿 妻 妻子 母親 7歳 7岁 10月13日 誕生日 生日 ほくろ 黑痣 血液型 血型 rh マイナス 阴性 大量出血 輸血 输血 ぬいぐるみ 玩偶 クマ 小熊 身長 身高 体重",
+      paragraphs: [
+        "４日午前１０時１５分ごろ、秩父市内の県道の下りカーブで、浦和市桜木町３丁目のテレビ番組プロデューサー、佐久間恒一さん（当時３４）が運転する乗用車が路肩のコンクリート防護壁に激突する単独事故があった。",
+        "この事故で、助手席に乗っていた妻の悦子さん（当時３３）が頭などを強く打ち、その場で死亡が確認された。また、後部座席に乗っていた長女の亜紀（あき）ちゃん（当時７＝市立桜木小学校１年）は腹部に大けがを負って病院へ緊急搬送されたが、大量出血を起こしたうえ、国内でも極めて希少なＡ型のＲｈマイナスという血液型であったことから適合血液の緊急調達が間に合わず、搬送から約３時間後に失血死した。運転していた恒一さんは腕の打撲などの軽傷だった。",
+        "警察の調べによると、恒一さんは前日の夜まで番組編集の残業で徹夜していたにもかかわらず、以前から約束していた家族旅行のためそのままハンドルを握っており、極度の疲労による居眠りまたは前方不注意が原因とみて詳しい経緯を調べている。",
+        "通っていた小学校や近隣住民によると、亡くなった亜紀ちゃんは１９９３年（平成５年）１０月１３日生まれで、先月７歳の誕生日を迎えたばかりだった。直前の身体測定では身長１２１・５センチ、体重２２・８キロと記録されており、左目の下にある大きなほくろが印象的な明るい性格だったという。事故車両の後部座席には、亜紀ちゃんがいつも抱えていた茶色いクマのぬいぐるみが残されており、周囲の涙を誘っている。"
+      ],
+      paragraphsZh: [
+        "4日上午10时15分许，在秩父市内县道一处下坡弯道，家住浦和市樱木町3丁目的电视节目制片人佐久间恒一（Sakuma Kouichi，时年34岁）驾驶的轿车发生单方事故，猛烈撞上路肩混凝土护墙。",
+        "事故中，坐在副驾驶座的妻子悦子（Sakuma Etsuko，时年33岁）头部等处遭受重创，当场确认死亡。坐在后排的长女亚纪（Sakuma Aki，时年7岁，市立樱木小学一年级）腹部受重伤被紧急送医，但因出现大出血，且其血型为国内极为罕见的A型Rh阴性，无法及时紧急调配到匹配血源，送医约3小时后因失血过多身亡。驾车的恒一仅手臂挫伤，受轻伤。",
+        "据警方调查，恒一前一天夜晚为剪辑节目通宵加班，却因早已约定好全家旅行而未作休息直接开车上路，警方初步判断事故系极度疲劳导致打瞌睡或注意力不集中所致，正进一步调查详细经过。",
+        "据其就读小学及附近居民介绍，遇难的亚纪出生于1993年（平成5年）10月13日，上个月刚满7周岁。此前体检记录显示其身高121.5厘米、体重22.8公斤，性格开朗，左眼下方有一颗显眼的大黑痣，令人印象深刻。事故车辆后排还遗留着亚纪平时总抱在怀里的棕色小熊玩偶，令周围人无不潸然泪下。"
+      ]
+    },
+    {
+      id: "ART-20010625-03",
+      date: "2001年（平成13年）6月25日 朝刊 地域社会面（15面）",
+      dateZh: "2001年（平成13年）6月25日 早报 地方社会版（第15版）",
+      title: "さいたま市の小１女児が行方不明 友人へ「テレビ番組に出る」と語った翌日に姿消す",
+      titleZh: "埼玉市小学一年级女童失踪 曾向好友透露“要上电视节目”次日便失去踪影",
+      snippet: "さいたま市内に住む小学１年の江口理子（えぐち・りこ）ちゃん（７）が２３日から行方不明になっており、県警が公開捜査に乗り出した……",
+      snippetZh: "家住埼玉市内的小学一年级女生江口理子（Eguchi Riko，7岁）自23日起下落不明，县警已展开公开搜查……",
+      image: "riko.jpg",
+      caption: "行方不明となった江口理子ちゃん（親族提供）",
+      captionZh: "失踪的江口理子（Eguchi Riko）（亲属提供）",
+      tags: "江口理子 江口 理子 えぐち りこ eguchi riko 失踪 行方不明 女児 女童 小学生 成瀬椎名 成瀬 椎名 成濑椎名 なるせ しいな naruse shiina 友人 朋友 友達 同級生 同学 家族 母親 両親 父母 テレビ 电视 番組 节目 出演 クマのサキちゃん 小熊纱纪 取材 采访 6月23日 6月22日",
+      paragraphs: [
+        "さいたま市内に住む小学１年の江口理子（えぐち・りこ）ちゃん（７）が６月２３日から行方不明になっており、両親から捜索願を受けた県警が周辺の捜索を続けている。",
+        "本紙の取材に応じた同じクラスの友人・成瀬椎名（なるせ・しいな）ちゃん（７）によると、理子ちゃんは行方不明になる前日の２２日、下校途中に「もうすぐテレビの子供番組に出られるんだよ。かわいいクマさんと遊ぶの」と嬉しそうに話していたという。椎名ちゃんは「いつも約束を守る子だから、急にいなくなって本当に心配。早く見つかってほしい」と声を詰まらせた。",
+        "一方、理子ちゃんの両親は取材に対し、「娘がローカル局の番組に関わったことはあるが、その後さらに別の番組に出るような話や連絡を受けた記憶はない。ただ、最近自宅のポストに番組の案内のような紙が入っていたのを妻が見かけており、気になっている」と困惑した様子で語った。県警は事件と事故の両面から、番組関係者への確認を含めて行方を追っている。"
+      ],
+      paragraphsZh: [
+        "家住埼玉市内的小学一年级女生江口理子（Eguchi Riko，7岁）自6月23日起下落不明，接到其父母报案的县警正在周边持续展开搜寻。",
+        "据接受本报采访的同班好友成濑椎名（Naruse Shiina，7岁）回忆，理子在失踪前一天即22日放学途中，曾开心地对她说：“我马上就能上电视里的儿童节目啦，要和可爱的小熊一起玩哦。”椎名哽咽着说：“她一直是个很守约定的孩子，突然不见了大家都很担心，希望她能快点被找到。”",
+        "另一方面，理子的父母在接受采访时困惑地表示：“女儿之前确实接触过地方电视台的节目，但之后我们从未听说过也未接到过还要参加其他节目的通知。不过最近妻子在自家信箱里看到过一张像是节目宣传单的纸，这一点让我们很在意。”县警正从刑事案件与意外事故两方面入手，包括向节目相关人员核实情况在内，全力追查其下落。"
+      ]
+    },
+    {
+      id: "ART-20030819-04",
+      date: "2003年（平成15年）8月19日 夕刊 社会・生活面（7面）",
+      dateZh: "2003年（平成15年）8月19日 晚报 社会・生活版（第7版）",
+      title: "【注意喚起】県内で不審な新興団体が勧誘活動 「死者の蘇生」を謳い遺族らに接近か",
+      titleZh: "【安全提醒】县内出现可疑新兴团体拉人入会 宣称“死者苏生”疑似专挑遗属接近",
+      snippet: "県内の一部地域で、家族を亡くした遺族らを狙い「謎の儀式で死人を蘇らせることができる」と謳って勧誘を行う不審な新興宗教団体（邪教）の活動が確認されており、関係機関が注意を呼びかけている……",
+      snippetZh: "县内部分地区确认有可疑新兴宗教团体（邪教）活动，专门针对失去亲人的遗属，宣称“通过神秘仪式能让死人复生”以诱骗入会，相关部门正呼吁民众提高警惕……",
+      image: null,
+      tags: "邪教 復活 复活 蘇生 苏生 生き返る 死人 死者 宗教 団体 团体 カルト 新興宗教 新兴宗教 儀式 仪式 勧誘 传教 注意喚起 提醒 詐欺 诈骗 遺族 遗属 オカルト 怪しい 噂 传闻",
+      paragraphs: [
+        "県央部および北部の一部地域において、事故や病気で家族を亡くした遺族らに接近し、「古来より伝わる謎の儀式によって死者を現世に蘇らせることができる」と謳ってメンバーを引き寄せる新興の邪教団体の存在が複数報告されている。",
+        "県消費生活センターや警察への相談によると、同団体は病院周辺やインターネット上の地域コミュニティなどを通じて喪失感の強い人物に接触し、非公開の集会へ誘い込む手口を用いているという。",
+        "具体的な団体名や活動拠点、儀式の詳細については会員間の口止めが厳しく実態が掴めていないが、高額な金銭の要求や違法な行為に巻き込まれる恐れもあるとして、県警生活安全課は「『死者が復活する』といった非科学的な甘言には決して耳を貸さず、勧誘を受けた場合は速やかに警察へ相談してほしい」と強く注意を呼びかけている。"
+      ],
+      paragraphsZh: [
+        "据多起报告显示，在县中部及北部部分地区，存在一个新兴邪教团体专门接近因事故或疾病失去亲人的遗属，宣称“通过自古流传的神秘仪式能让死者重返现世”，以此拉拢成员。",
+        "根据县消费生活中心及警方接到的咨询，该团体通常在医院周边或网络本地社区论坛物色沉浸在强烈失落感中的人员主动接触，继而将其诱骗至非公开集会。",
+        "由于成员之间被严格下达封口令，具体团体名称、活动据点及仪式细节尚难掌握，但考虑到受害者可能面临高额钱财索取或被卷入违法犯罪活动的风险，县警生活安全课强烈呼吁：“切勿轻信‘死者复活’这类毫无科学依据的甜言蜜语，若遇此类拉拢劝诱请立即向警方咨询。”"
+      ]
+    },
+    {
+      id: "ART-20040105-05",
+      date: "2004年（平成16年）1月5日 朝刊 地域社会面（15面）",
+      dateZh: "2004年（平成16年）1月5日 早报 地方社会版（第15版）",
+      title: "さいたま市の元番組プロデューサーが死亡 自宅工房で自殺か",
+      titleZh: "埼玉市一名前节目制片人死亡 疑似在自家工坊内自杀",
+      snippet: "４日夜、さいたま市桜木町３丁目の自宅兼工房で、造形作家で元テレビ番組プロデューサーの佐久間恒一さん（３７）が首をつって死亡しているのを、訪ねてきたテレビ局関係者が発見した……",
+      snippetZh: "4日晚，在埼玉市樱木町3丁目的住宅兼工坊内，造型作家兼前电视节目制片人佐久间恒一（时年37岁）被前来拜访的电视台相关人员发现上吊身亡……",
+      image: "sakuma_kouichi.jpg",
+      caption: "自宅工房で死亡していた佐久間恒一さん（２００２年撮影・関係者提供）",
+      captionZh: "在自家工坊身亡的佐久间恒一（Sakuma Kouichi，摄于2002年・相关人士提供）",
+      tags: "佐久間 恒一 佐久间 kouichi 自殺 自杀 死亡 首つり 上吊 さいたま市 埼玉市 桜木町 樱木町 造形 工房 工坊 1月4日 1月5日 2004年 平成16年 クマのサキちゃん ゆめの森 小熊纱纪 梦幻之森 番組 プロデューサー 制片人 制作 精神 疲労",
+      paragraphs: [
+        "４日夜、さいたま市桜木町３丁目の自宅兼工房で、造形作家で元テレビ番組プロデューサーの佐久間恒一さん（３７）が首をつって死亡しているのを、年賀の挨拶に訪ねてきたローカルテレビ局関係者が発見し、１１０番通報した。",
+        "県警の調べでは、玄関や窓に施錠されており室内を荒らされた形跡がないことから、自殺とみて詳しい経緯を調べている。明確な遺書のようなものは現場からは確認されていないという。",
+        "佐久間さんは２０００年１１月に交通事故で妻と当時７歳だった長女を亡くした後、バラエティー番組の制作から離れ、昨年９月まで地方局の深夜番組『クマのサキちゃんとゆめの森』の企画・制作や着ぐるみ造形を一人で手がけていた。",
+        "番組関係者は「昨年秋の番組終了後、すっかり気力を失った様子で自宅に閉じこもりがちになっていた。ご家族を亡くされた悲しみから最後まで立ち直れなかったのではないか」と肩を落とした。"
+      ],
+      paragraphsZh: [
+        "4日晚，在埼玉市樱木町3丁目的住宅兼工坊内，前来拜年的地方电视台相关人员发现造型作家兼前电视节目制片人佐久间恒一（Sakuma Kouichi，37岁）上吊身亡，随即拨打110报警。",
+        "据县警调查，由于玄关与窗户均从内部上锁，且室内没有被翻动的痕迹，警方初步判断为自杀，正在调查详细经过。现场未发现明确的遗书类物品。",
+        "佐久间于2000年11月在一场交通事故中痛失妻子与当时年仅7岁的长女后，便退出了综艺节目制作，直至去年9月为止一直独自负责地方台深夜节目《小熊纱纪与梦幻之森》的企划制作及人偶服造型。",
+        "一名节目相关人员惋惜地表示：“去年秋天节目停播后，他整个人就显得毫无生气，经常闭门不出。恐怕他到最后也没能从失去家人的悲痛中走出来吧。”"
+      ]
+    },
+    {
+      id: "ART-20060312-06",
+      date: "2006年（平成18年）3月12日 朝刊 地域・ネット社会面（11面）",
+      dateZh: "2006年（平成18年）3月12日 早报 地方・网络社会版（第11版）",
+      title: "地元密着ネット掲示板「さいたま街角BBS」がサービス中止 一部で宗教勧誘に悪用か",
+      titleZh: "本地社区网络论坛“埼玉街头BBS”停止对外服务 疑似部分板块遭宗教传教滥用",
+      snippet: "県内最大級の地域コミュニティサイトとして親しまれてきた地元掲示板「さいたま街角BBS」が、今月をもって新規登録および一般公開を中止したことが分かった……",
+      snippetZh: "作为县内规模最大的本地社区网站而广受欢迎的地方论坛“埼玉街头BBS”，已于本月起停止新用户注册及对外公开……",
+      image: null,
+      tags: "掲示板 论坛 bbs ネット 网络 さいたま街角 埼玉街头 地元 本地 サービス中止 停止服务 閉鎖 关闭 宗教 勧誘 传教 邪教 メンバー 成员 アカウント 账号 ログイン 登录 会員 会员 2006年 噂 コミュニティ 社区",
+      externalLink: {
+        label: "関連リンク：さいたま街角BBS（現在は既存メンバーのみログイン閲覧可能）",
+        labelZh: "相关链接：埼玉街头BBS（目前仅限原有会员登录浏览历史记录）",
+        url: "local_bbs.html",
+        text: "http://saitama-machikado.jp/local_bbs.html （さいたま街角BBS ログイン画面を開く）",
+        textZh: "http://saitama-machikado.jp/local_bbs.html （打开埼玉街头BBS登录页面）"
+      },
+      paragraphs: [
+        "県内住民の生活相談やフリマ情報、地域の噂話などの交流の場として２０００年ごろから親しまれてきた地元掲示板「さいたま街角BBS」が、今月に入り新規会員登録と一般向け閲覧のサービスを全面的に中止した。",
+        "運営管理人によると、数年前から一部のスレッドが不審な宗教団体の勧誘活動や信者同士の連絡窓口として利用されているとの通報が相次ぎ、個人運営での監視・削除対応が限界に達したことが中止の決め手になったという。",
+        "なお、過去の生活情報や地域記録のバックアップを求める利用者の声に配慮し、現在は新規書き込みを完全に停止したうえで、サービス中止前に既にアカウントを所持していた既存メンバーのみがログインして過去ログを閲覧できる状態となっている。"
+      ],
+      paragraphsZh: [
+        "自2000年前后起作为县内居民生活咨询、跳蚤市场信息及本地传闻交流平台而广受喜爱的地方论坛“埼玉街头BBS”，于本月起全面停止了新会员注册与面向公众的浏览服务。",
+        "据运营管理员透露，数年前起便接连收到举报，称部分帖子被可疑宗教团体用作拉人入会及信徒之间联络的窗口，个人运营已无力承担全天候监管与删帖工作，这成为决定关停的直接原因。",
+        "此外，考虑到部分用户希望留存过往生活信息与地方记录备份的诉求，目前论坛在彻底关闭新帖发布功能的基础上，仅允许停服前已持有账号的老会员登录后浏览历史存档。"
+      ]
+    },
+    {
+      id: "ART-20010502-07",
+      date: "2001年（平成13年）5月2日 朝刊 1面",
+      dateZh: "2001年（平成13年）5月2日 早报 第1版",
+      title: "人口１００万都市「さいたま市」誕生 浦和・大宮・与野が合併",
+      titleZh: "百万人口城市“埼玉市”诞生 浦和・大宫・与野三市正式合并",
+      snippet: "浦和、大宮、与野の３市が合併した新市「さいたま市」が１日、発足した。政令指定都市への移行を視野に新たなスタートを切った……",
+      snippetZh: "由浦和、大宫、与野三市合并而成的新城市“埼玉市”于1日正式成立，着眼于升格政令指定都市迈出全新一步……",
+      image: null,
+      tags: "さいたま市 埼玉市 浦和 大宮 大宫 与野 合併 合并 誕生 行政 2001年",
+      paragraphs: [
+        "浦和、大宮、与野の３市が合併した新市「さいたま市」が１日、発足した。人口約１０３万人を擁する県内最大の中核都市として、２００３年度の政令指定都市移行を視野に新たなスタートを切った。",
+        "旧浦和市役所で行われた開庁式では、記念のくす玉が割られ、市民代表らが新市の発展を祝った。"
+      ],
+      paragraphsZh: [
+        "由浦和、大宫、与野三市合并而成的新城市“埼玉市”于1日正式挂牌成立。作为拥有约103万人口的县内最大核心城市，新市着眼于2003年度升格为政令指定都市，开启了全新征程。",
+        "在原浦和市政府举行的挂牌仪式上，嘉宾拉开了纪念彩球，市民代表们共同庆祝新城市的蓬勃发展。"
+      ]
+    },
+    {
+      id: "ART-20020728-08",
+      date: "2002年（平成14年）7月28日 朝刊 スポーツ面（19面）",
+      dateZh: "2002年（平成14年）7月28日 早报 体育版（第19版）",
+      title: "夏の高校野球埼玉大会 大宮東が延長十一回の死闘制し５年ぶり甲子園へ",
+      titleZh: "夏季高中棒球埼玉大会 大宫东历经十一局延长鏖战时隔5年挺进甲子园",
+      snippet: "第８４回全国高校野球選手権埼玉大会の決勝が２７日、県営大宮公園野球場で行われ、大宮東が浦和学院との延長十一回に及ぶ接戦を制して優勝を決めた……",
+      snippetZh: "第84届全国高中棒球锦标赛埼玉大会决赛于27日在县营大宫公园棒球场举行，大宫东历经十一局延长苦战击败浦和学院夺得冠军……",
+      image: null,
+      tags: "スポーツ 体育 野球 棒球 高校野球 甲子園 甲子园 県営大宮 大宮東 浦和学院 決勝 優勝 2002年",
+      paragraphs: [
+        "第８４回全国高校野球選手権埼玉大会の決勝が２７日、県営大宮公園野球場で行われ、大宮東が４―３で浦和学院を下し、５年ぶり３度目の甲子園出場を決めた。",
+        "両校のエースが譲らない投手戦となった試合は３―３のまま延長戦へ突入。十一回裏、２死満塁から４番打者が左中間へサヨナラ打を放つと、超満員のスタンドから地鳴りのような大歓声が湧き上がった。"
+      ],
+      paragraphsZh: [
+        "第84届全国高中棒球锦标赛埼玉大会决赛于27日在县营大宫公园棒球场举行，大宫东以4比3力克浦和学院，时隔5年第三次锁定甲子园入场券。",
+        "双方王牌投手互不相让，比赛以3比3进入延长赛。十一局下半两出局满垒之际，第四棒击球手轰出左中外野再见安打，座无虚席的看台上顿时爆发出山呼海啸般的欢呼声。"
+      ]
+    },
+    {
+      id: "ART-20030410-09",
+      date: "2003年（平成15年）4月10日 夕刊 テレビ・番組面（10面）",
+      dateZh: "2003年（平成15年）4月10日 晚报 电视・节目版（第10版）",
+      title: "テレビ武州・春の番組改編 地元グルメ紀行『ぶらり埼玉うまいもの旅』が好発進",
+      titleZh: "武州电视台春季节目改版 本地美食纪行《漫步埼玉美味之旅》开播收视飘红",
+      snippet: "ローカル局のテレビ武州が４月からスタートさせた情報バラエティー番組『ぶらり埼玉うまいもの旅』が、初回放送で同局時間帯トップの視聴率を記録した……",
+      snippetZh: "地方台武州电视台自4月起推出的资讯综艺节目《漫步埼玉美味之旅》，首播便创下该台同时段最高收视率……",
+      image: null,
+      tags: "テレビ 电视 番組 节目 テレビ武州 武州电视台 改編 バラエティ グルメ 美食 視聴率 收视率 放送 埼玉 2003年",
+      paragraphs: [
+        "ローカル局のテレビ武州が今春の番組改編で目玉として投入した情報番組『ぶらり埼玉うまいもの旅』（毎週土曜午後７時）が、初回放送で地元視聴者から高い支持を集めた。",
+        "秩父のわらじカツ丼や川越の老舗うなぎ店など、県内各地の隠れた名店を地元出身タレントがアポなしで訪ねる親しみやすい構成が好評だ。編成担当者は「深夜帯の個性的な自社制作番組も含め、今後も地域に根差したテレビ局を目指したい」と意気込んでいる。"
+      ],
+      paragraphsZh: [
+        "地方台武州电视台在今春节目改版中作为重头戏推出的资讯节目《漫步埼玉美味之旅》（每周六晚7点），首播即赢得本地观众的热烈支持。",
+        "由埼玉本地出身的艺人无预约探访秩父草鞋猪排饭、川越老字号鳗鱼店等县内各地隐藏名店的亲民编排广受好评。编排负责人干劲十足地表示：“包括深夜档极具特色的台内自制节目在内，今后我们也将继续致力于打造扎根本地的电视台。”"
+      ]
+    },
+    {
+      id: "ART-20041115-10",
+      date: "2004年（平成16年）11月15日 朝刊 スポーツ・地域面（17面）",
+      dateZh: "2004年（平成16年）11月15日 早报 体育・地方版（第17版）",
+      title: "第１２回さいたま市民ハーフマラソン開催 秋晴れのもと約６千人が健脚競う",
+      titleZh: "第12届埼玉市民半程马拉松举行 秋高气爽下约6千名跑者同场竞技",
+      snippet: "晩秋のさいたま新都心周辺を駆け抜ける「第１２回さいたま市民ハーフマラソン」が１４日開かれ、過去最多となる約６千人のランナーが参加した……",
+      snippetZh: "穿越深秋埼玉新都心周边的“第12届埼玉市民半程马拉松”于14日鸣枪开跑，吸引了创历史新高的约6千名跑者参赛……",
+      image: null,
+      tags: "スポーツ 体育 マラソン 马拉松 ランニング 市民大会 さいたま新都心 イベント 2004年",
+      paragraphs: [
+        "晩秋のさいたま新都心周辺を駆け抜ける「第１２回さいたま市民ハーフマラソン」が１４日開催され、県内外から過去最多となる約６千人のランナーが参加した。",
+        "午前９時の号砲とともに一斉にスタートした選手らは、沿道の市民から温かい声援を受けながら、色づき始めたけやき並木を力強く駆け抜けた。"
+      ],
+      paragraphsZh: [
+        "穿越深秋埼玉新都心周边的“第12届埼玉市民半程马拉松”于14日举行，来自县内外的约6千名跑者参赛，人数创下历届之最。",
+        "上午9点发令枪响后，选手们一齐冲出起跑线，在沿途市民温暖的加油声中，沿着初染秋色的榉树林荫道矫健奔跑。"
+      ]
+    },
+    {
+      id: "ART-20050620-11",
+      date: "2005年（平成17年）6月20日 朝刊 スポーツ面（18面）",
+      dateZh: "2005年（平成17年）6月20日 早报 体育版（第18版）",
+      title: "Ｊリーグ・浦和レッズがホームで快勝 埼玉スタジアムに５万人超の大観衆",
+      titleZh: "J联赛浦和红钻主场大胜 埼玉体育场涌入逾5万名观众",
+      snippet: "サッカーＪ１リーグは１９日、埼玉スタジアム２００２で第１５節が行われ、地元の浦和レッズが後半の猛攻で逆転勝利を収めた……",
+      snippetZh: "日本职业足球J1联赛19日在埼玉2002体育场展开第15轮角逐，主场作战的浦和红钻凭借下半场猛攻实现逆转取胜……",
+      image: null,
+      tags: "スポーツ 体育 サッカー 足球 Jリーグ 浦和レッズ 浦和红钻 埼玉スタジアム 試合 勝利 2005年",
+      paragraphs: [
+        "サッカーＪ１リーグは１９日、埼玉スタジアム２００２で第１５節が行われ、浦和レッズが３―１で逆転勝利を収めた。スタンドを真っ赤に染めた５万２千人のサポーターからは試合終了後、大きな拍手が送られた。",
+        "決勝点を挙げたフォワードは「地元の熱い声援が背中を押してくれた。このまま優勝争いへ弾みをつけたい」と笑顔を見せた。"
+      ],
+      paragraphsZh: [
+        "日本职业足球J1联赛19日在埼玉2002体育场进行第15轮较量，浦和红钻以3比1逆转获胜。将看台染成一片火红的5万2千名球迷在终场哨响后送上了热烈掌声。",
+        "攻入制胜球的前锋笑着表示：“主场球迷炽热的呐喊推着我们向前，希望能借这股势头一路冲击冠军。”"
+      ]
+    }
+  ];
+
+  let activeArticle = null;
+
+  function getLang() {
+    return window.ArgI18n ? window.ArgI18n.getLang() : "ja";
+  }
+
+  function normalizeText(str) {
+    return String(str || "")
+      .replace(/[！-～]/g, function(s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      })
+      .replace(/ /g, " ")
+      .toLowerCase();
+  }
+
+  function executeSearch() {
+    const lang = getLang();
+    const keywordInput = document.getElementById('keyword-input');
+    const statusBar = document.getElementById('status-bar');
+    const emptyState = document.getElementById('empty-state');
+    const resultList = document.getElementById('result-list');
+    const articleViewer = document.getElementById('article-viewer');
+
+    const raw = keywordInput.value.trim();
+    articleViewer.classList.remove('active');
+    activeArticle = null;
+
+    if (!raw) {
+      statusBar.textContent = lang === "zh" ? "等待搜索" : "検索待機中";
+      resultList.innerHTML = "";
+      emptyState.style.display = "block";
+      emptyState.textContent = lang === "zh"
+        ? "在上方搜索框中输入关键词，即可显示符合条件的历史新闻报道。"
+        : "上の検索ボックスにキーワードを入力すると、該当する過去の新聞記事が表示されます。";
+      return;
+    }
+
+    const normalizedRaw = normalizeText(raw);
+    const terms = normalizedRaw.split(/\s+/).filter(Boolean);
+
+    const matched = articles.filter(function(art) {
+      const searchablePool = normalizeText(
+        art.date + " " + (art.dateZh || "") + " " +
+        art.title + " " + (art.titleZh || "") + " " +
+        art.paragraphs.join(" ") + " " + (art.paragraphsZh ? art.paragraphsZh.join(" ") : "") + " " +
+        (art.tags || "")
+      );
+      return terms.every(function(term) {
+        return searchablePool.indexOf(term) !== -1;
+      });
+    });
+
+    statusBar.textContent = lang === "zh"
+      ? "搜索结果：与“" + raw + "”匹配的报道（共 " + matched.length + " 篇）"
+      : "検索結果：「" + raw + "」に一致する記事（" + matched.length + "件）";
+    resultList.innerHTML = "";
+
+    if (matched.length === 0) {
+      emptyState.style.display = "block";
+      emptyState.textContent = lang === "zh"
+        ? "未找到与“" + raw + "”相关的历史报道，请尝试更换其他关键词。"
+        : "「" + raw + "」に該当する過去記事は見つかりませんでした。別のキーワードでお試しください。";
+      return;
+    }
+
+    emptyState.style.display = "none";
+
+    matched.forEach(function(art, idx) {
+      const dateText = lang === "zh" ? (art.dateZh || art.date) : art.date;
+      const titleText = lang === "zh" ? (art.titleZh || art.title) : art.title;
+      const snippetText = lang === "zh" ? (art.snippetZh || art.snippet) : art.snippet;
+      const idLabel = lang === "zh" ? "报道编号: " : "記事ID: ";
+      const photoBadge = art.image ? (lang === "zh" ? " ｜ 📷 附照片" : " ｜ 📷 写真付") : "";
+
+      const li = document.createElement('li');
+      li.className = 'result-item';
+      li.innerHTML =
+        '<div class="result-meta">' + dateText + ' ｜ ' + idLabel + art.id + photoBadge + '</div>' +
+        '<div class="result-headline">' + titleText + '</div>' +
+        '<div class="result-snippet">' + snippetText + '</div>';
+
+      li.onclick = function() {
+        const items = document.querySelectorAll('.result-item');
+        for (let i = 0; i < items.length; i++) {
+          items[i].classList.remove('selected');
+        }
+        li.classList.add('selected');
+        showArticle(art);
+      };
+      resultList.appendChild(li);
+
+      if (matched.length === 1 && idx === 0) {
+        li.classList.add('selected');
+        showArticle(art);
+      }
+    });
+  }
+
+  function clearSearch() {
+    document.getElementById('keyword-input').value = "";
+    executeSearch();
+  }
+
+  function showArticle(art) {
+    activeArticle = art;
+    const lang = getLang();
+    const articleViewer = document.getElementById('article-viewer');
+
+    const dateText = lang === "zh" ? (art.dateZh || art.date) : art.date;
+    const paperSuffix = lang === "zh" ? " ／ 埼玉中央日报" : " ／ 埼玉中央日報";
+    const titleText = lang === "zh" ? (art.titleZh || art.title) : art.title;
+    const captionText = lang === "zh" ? (art.captionZh || art.caption || '') : (art.caption || '');
+    const paraList = lang === "zh" ? (art.paragraphsZh || art.paragraphs) : art.paragraphs;
+
+    document.getElementById('view-meta').textContent = dateText + paperSuffix;
+    document.getElementById('view-title').textContent = titleText;
+
+    const photoContainer = document.getElementById('view-photo-container');
+    photoContainer.innerHTML = "";
+    if (art.image) {
+      const figure = document.createElement('figure');
+      figure.className = 'clipping-photo';
+      figure.innerHTML =
+        '<img src="' + art.image + '" alt="' + (captionText || titleText) + '">' +
+        '<figcaption class="clipping-caption">' + captionText + '</figcaption>';
+      photoContainer.appendChild(figure);
+    }
+
+    const bodyEl = document.getElementById('view-body');
+    bodyEl.innerHTML = "";
+    paraList.forEach(function(text) {
+      const p = document.createElement('p');
+      p.textContent = text;
+      bodyEl.appendChild(p);
+    });
+
+    const linkContainer = document.getElementById('view-link-container');
+    linkContainer.innerHTML = "";
+    if (art.externalLink) {
+      const linkLabel = lang === "zh" ? (art.externalLink.labelZh || art.externalLink.label) : art.externalLink.label;
+      const linkText = lang === "zh" ? (art.externalLink.textZh || art.externalLink.text) : art.externalLink.text;
+      const refDiv = document.createElement('div');
+      refDiv.className = 'related-ref-box';
+      refDiv.innerHTML =
+        '<div style="font-weight:bold; margin-bottom:4px;">' + linkLabel + '</div>' +
+        '<a href="' + art.externalLink.url + '" target="_blank" rel="noopener noreferrer">' + linkText + '</a>';
+      linkContainer.appendChild(refDiv);
+    }
+
+    articleViewer.classList.add('active');
+    articleViewer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  if (window.ArgI18n) {
+    window.ArgI18n.onLangChange(function() {
+      const prevArt = activeArticle;
+      executeSearch();
+      if (prevArt) {
+        showArticle(prevArt);
+      }
+    });
+  }
+  executeSearch();
+</script>
+
+</body>
+</html>
