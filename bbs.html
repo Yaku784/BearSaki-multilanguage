@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title data-ja="おたより掲示板 - ★クマのサキちゃんとゆめの森★"
+         data-zh="来信留言板 - ★小熊纱纪与梦幻之森★">
+    おたより掲示板 - ★クマのサキちゃんとゆめの森★
+  </title>
+  <style>
+    /* sakichan.html / archive.html と共通の2000年代レトロWeb風スタイル */
+    body {
+      background-color: #fff8dc;
+      background-image: radial-gradient(#f0d890 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: #4a2e1b;
+      font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 16px;
+    }
+
+    a {
+      color: #cc3300;
+      text-decoration: underline;
+    }
+    a:hover {
+      background-color: #ffeb99;
+    }
+
+    .main-table {
+      width: 720px;
+      max-width: 100%;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 3px double #d2691e;
+      border-collapse: collapse;
+    }
+
+    .header-cell {
+      background-color: #ffcc66;
+      border-bottom: 2px dashed #d2691e;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .program-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #8b2500;
+      text-shadow: 2px 2px 0px #ffffff;
+      margin: 4px 0;
+    }
+
+    .sub-title {
+      font-size: 12px;
+      color: #5c3a21;
+    }
+
+    .menu-cell {
+      width: 170px;
+      vertical-align: top;
+      background-color: #fff3d1;
+      border-right: 2px dashed #d2691e;
+      padding: 12px;
+    }
+
+    .menu-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .menu-list li {
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dotted #c99e67;
+    }
+
+    .content-cell {
+      vertical-align: top;
+      padding: 16px;
+      line-height: 1.6;
+    }
+
+    .section-box {
+      border: 1px solid #d2691e;
+      background-color: #fffdf7;
+      padding: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      background-color: #ffe0a3;
+      color: #7a2000;
+      font-weight: bold;
+      padding: 4px 8px;
+      margin: -10px -10px 10px -10px;
+      border-bottom: 1px solid #d2691e;
+    }
+
+    .new-badge {
+      color: #ff0000;
+      font-weight: bold;
+      font-size: 11px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* 掲示板投稿フォーム（アーカイブ停止中） */
+    .bbs-form-box {
+      background-color: #fff5e6;
+      border: 1px dashed #c99e67;
+      padding: 8px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+
+    /* 掲示板スレッド・記事カード */
+    .bbs-post {
+      border: 1px solid #c99e67;
+      background-color: #ffffff;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .bbs-post-header {
+      border-bottom: 1px dotted #d9b88c;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .post-no {
+      font-weight: bold;
+      color: #8b2500;
+    }
+
+    .post-title {
+      font-weight: bold;
+      color: #cc3300;
+      margin-left: 6px;
+    }
+
+    .post-author {
+      color: #2e5c2e;
+      font-weight: bold;
+    }
+
+    .post-date {
+      color: #777777;
+      font-size: 11px;
+      margin-left: 8px;
+    }
+
+    .bbs-post-body {
+      margin: 6px 0;
+      line-height: 1.65;
+    }
+
+    .staff-reply {
+      margin-top: 8px;
+      margin-left: 14px;
+      padding: 6px 8px;
+      background-color: #fff6e5;
+      border-left: 3px solid #d2691e;
+      font-size: 12px;
+      color: #5c3a21;
+    }
+
+    /* データ破損記事用 */
+    .bbs-post.corrupted-post {
+      background-color: #fbf7f7;
+      border-color: #b58989;
+    }
+
+    .corrupted-title {
+      font-weight: bold;
+      color: #990000;
+      margin-left: 6px;
+    }
+
+    .corrupted-body {
+      margin: 6px 0;
+      padding: 6px 8px;
+      background-color: #f7ecec;
+      border: 1px dashed #b56565;
+      color: #990000;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .deleted-post {
+      border: 1px dotted #999999;
+      background-color: #f7f7f7;
+      color: #888888;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .banner-box {
+      margin-top: 20px;
+      padding: 6px;
+      border: 1px solid #999999;
+      background-color: #f4f4f4;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .footer-cell {
+      background-color: #f5deb3;
+      border-top: 1px solid #d2691e;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<!--
+  ===================================================================
+  [掲示板管理ログ - 2003.09.19]
+  一部保護者からの不適切な書き込み（放送後の所在確認・捜索依頼等）を
+  管理人権限で非表示化しました。
+  ※対象記事番号：No.042, No.035, No.027, No.018, No.009
+  ===================================================================
+-->
+
+<table class="main-table">
+  <tr>
+    <td colspan="2" class="header-cell">
+      <div class="sub-title"
+           data-ja="テレビ武州 深夜のおやすみ番組"
+           data-zh="武州电视台 深夜儿童秀">
+        テレビ武州 深夜のおやすみ番組
+      </div>
+      <div class="program-title"
+           data-ja="★ クマのサキちゃんとゆめの森 ★"
+           data-zh="★ 小熊纱纪与梦幻之森 ★">
+        ★ クマのサキちゃんとゆめの森 ★
+      </div>
+      <div style="font-size:12px; margin-top:4px;"
+           data-ja="～ みんなのおたより掲示板（BBS） ～"
+           data-zh="～ 大家的来信留言板（BBS） ～">
+        ～ みんなのおたより掲示板（BBS） ～
+      </div>
+    </td>
+  </tr>
+
+  <tr>
+    <!-- 左メニュー -->
+    <td class="menu-cell">
+      <ul class="menu-list">
+        <li>🐻 <a href="sakichan.html" data-ja="トップページ" data-zh="首页">トップページ</a></li>
+        <li>📺 <a href="sakichan.html#about" data-ja="サキちゃんとは？" data-zh="什么是小熊纱纪？">サキちゃんとは？</a></li>
+        <li>
+          📅 <a href="archive.html" data-ja="これまでの放送記録" data-zh="往期播出记录">これまでの放送記録</a>
+          <span class="new-badge">NEW!</span>
+        </li>
+        <li>✉️ <a href="bbs.html" data-ja="おたより掲示板" data-zh="来信留言板">おたより掲示板</a></li>
+        <li>🎬 <a href="staff.html" data-ja="スタッフ・制作" data-zh="制作人员">スタッフ・制作</a></li>
+      </ul>
+
+      <div class="banner-box">
+        <span data-ja="当サイトはリンクフリーです" data-zh="欢迎自由链接本站">当サイトはリンクフリーです</span><br>
+        <div style="width:96px; height:31px; margin:6px auto; background:#ffcc66; border:1px solid #8b2500; line-height:31px; font-weight:bold; color:#8b2500; font-size:11px;"
+             data-ja="クマのサキちゃん" data-zh="小熊纱纪">
+          クマのサキちゃん
+        </div>
+        <span data-ja="※無断転載禁止" data-zh="※禁止擅自转载">※無断転載禁止</span>
+      </div>
+    </td>
+
+    <!-- メインコンテンツ -->
+    <td class="content-cell">
+      <div class="section-box">
+        <div class="section-heading"
+             data-ja="■ おたより掲示板（番組へのご感想・出演記念メッセージ）"
+             data-zh="■ 来信留言板（节目观后感与参演纪念留言）">
+          ■ おたより掲示板（番組へのご感想・出演記念メッセージ）
+        </div>
+
+        <div class="bbs-form-box">
+          <strong data-ja="【新規投稿フォーム】" data-zh="【新留言发布栏】">【新規投稿フォーム】</strong><br>
+          <span style="color:#cc0000;"
+                data-ja="※2003年9月の番組終了に伴い、新しい書き込みの受付は終了しました。"
+                data-zh="※随着2003年9月节目停播，已停止受理新留言发布。">
+            ※2003年9月の番組終了に伴い、新しい書き込みの受付は終了しました。
+          </span><br>
+          <span data-ja="おなまえ：" data-zh="昵称：">おなまえ：</span>
+          <input type="text" size="16" disabled value="（受付終了）">
+          <span data-ja="タイトル：" data-zh="标题：">タイトル：</span>
+          <input type="text" size="24" disabled><br>
+          <button type="button" onclick="postClosedAlert()" style="margin-top:4px; font-size:11px;"
+                  data-ja="書き込む" data-zh="发布留言">書き込む</button>
+        </div>
+
+        <!-- No.043 最終回感想 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.043]</span>
+            <span class="post-title" data-ja="最終回さみしいです！" data-zh="最终回好舍不得啊！">最終回さみしいです！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="ゆめの森ファン" data-zh="梦幻之森粉丝">ゆめの森ファン</span>
+            <span class="post-date">2003/09/27 (Sat) 02:14</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            毎週金曜日の深夜、サキちゃんの優しい声に癒やされていました。<br>
+            最後の放送、サキちゃんがいつもよりずっと嬉しそうに笑っていたのが印象的でした。2年半ありがとうございました！
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            每周五深夜，都会被小熊纱纪温柔的声音治愈。<br>
+            最后一期播出时，纱纪笑得比平时都要开心，给我留下了很深的印象。这两年半以来非常感谢！
+          </div>
+        </div>
+
+        <!-- 削除ログ（北野愛希の放送後） -->
+        <div class="deleted-post"
+             data-ja="[No.042] ※この記事は管理人（佐久間）により削除されました。（2003/09/19）"
+             data-zh="[No.042] ※该帖已被管理员（佐久间）删除。（2003/09/19）">
+          [No.042] ※この記事は管理人（佐久間）により削除されました。（2003/09/19）
+        </div>
+
+        <!-- ★失踪者5：北野 愛希の親（データ破損） -->
+        <div class="bbs-post corrupted-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.041]</span>
+            <span class="corrupted-title" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="愛希（あき）の母" data-zh="爱希（Aki）的母亲">愛希（あき）の母</span>
+            <span class="post-date">2003/09/06 (Sat) 11:30</span>
+          </div>
+          <div class="corrupted-body"
+               data-ja="※データ破損のため記事を表示できません。"
+               data-zh="※由于数据损坏，无法显示帖子内容。">
+            ※データ破損のため記事を表示できません。
+          </div>
+        </div>
+
+        <!-- No.040 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.040]</span>
+            <span class="post-title" data-ja="深夜の癒やしです" data-zh="深夜里的心灵慰藉">深夜の癒やしです</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="夜勤明けの会社員" data-zh="刚下夜班的职员">夜勤明けの会社員</span>
+            <span class="post-date">2003/08/18 (Mon) 22:10</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            仕事柄、金曜の深夜1時半ごろに帰宅することが多いので、テレビをつけるとよく拝見しています。<br>
+            最初は子供番組にしては随分遅い時間にやっているなと思っていましたが、手作り感のあるセットと静かな雰囲気に妙に引き込まれます。うちの姪っ子にもビデオに録画して見せてあげようと思います。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            因为工作原因，我经常周五深夜1点半左右才回家，一开电视就常看到这档节目。<br>
+            一开始觉得作为儿童节目播出时间未免太晚了，但手作质感的布景和安静的氛围莫名很吸引人。我打算录进录像带拿给小侄女看。
+          </div>
+        </div>
+
+        <!-- No.039 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.039]</span>
+            <span class="post-title" data-ja="牛乳パックのパクパクワニ作りました！" data-zh="做了牛奶盒张嘴小鳄鱼！">牛乳パックのパクパクワニ作りました！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="川口のおとうさん" data-zh="川口的爸爸">川口のおとうさん</span>
+            <span class="post-date">2003/07/29 (Tue) 20:45</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            先週の工作コーナーで紹介していたワニのおもちゃ、日曜日に5歳の娘と一緒に作りました。<br>
+            身近な廃材で簡単に作れるので助かります。口をパクパク動かしながらずっと遊んでいます！
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            上周手工环节介绍的鳄鱼玩具，周日我和5岁的女儿一起做出来了。<br>
+            用身边的废旧材料就能轻松做出来，真是太实用了。她一直让鳄鱼张合嘴巴玩个不停！
+          </div>
+          <div class="staff-reply" data-lang="ja">
+            <strong>＞ 川口のおとうさん 様（制作・佐久間）</strong><br>
+            親子で工作を楽しんでいただけて嬉しいです。これからもおうちにある材料で遊べる工作を紹介していきますね。
+          </div>
+          <div class="staff-reply" data-lang="zh">
+            <strong>＞ 致 川口的爸爸（制作・佐久间）</strong><br>
+            很高兴看到亲子一起享受手工乐趣。今后我们也会继续介绍用家里现有材料就能做的手工哦。
+          </div>
+        </div>
+
+        <!-- No.038 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.038]</span>
+            <span class="post-title" data-ja="ペットボトル水族館作りました" data-zh="做了塑料瓶水族馆">ペットボトル水族館作りました</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="陽向パパ" data-zh="阳向爸爸">陽向パパ</span>
+            <span class="post-date">2003/07/13 (Sun) 15:42</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            先日の第115回に出た木村陽向（きむら ひなた）の父です。録画したビデオを家族みんなで何度も見返しています。夏休みの自由研究にもぴったりですね！
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            我是前几天参加第115期的木村阳向（Kimura Hinata）的父亲。全家人把录下来的录像带反复看了好多遍，也很适合当暑假自由研究作业呢！
+          </div>
+        </div>
+
+        <!-- No.037 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.037]</span>
+            <span class="post-title" data-ja="サキちゃんのぬいぐるみは売ってませんか？" data-zh="请问有卖小熊纱纪的玩偶吗？">サキちゃんのぬいぐるみは売ってませんか？</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="みさきママ" data-zh="美咲妈妈">みさきママ</span>
+            <span class="post-date">2003/05/19 (Mon) 14:20</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            6歳の娘がサキちゃんの大ファンで、「寝るときも一緒にいたい！」と言っています。<br>
+            テレビ局の売店などでぬいぐるみやグッズの販売予定はありませんか？
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            6岁的女儿是小熊纱纪的超级粉丝，一直说“睡觉时也想和纱纪在一起！”<br>
+            电视台小卖部等地方有没有发售玩偶或周边的计划呢？
+          </div>
+          <div class="staff-reply" data-lang="ja">
+            <strong>＞ みさきママ 様（制作・佐久間）</strong><br>
+            お問い合わせありがとうございます。申し訳ありませんが、サキちゃんは工房で手作りした一点ものの人形ですので、市販グッズの予定はございません。番組の中でまた会いに来てくださいね。
+          </div>
+          <div class="staff-reply" data-lang="zh">
+            <strong>＞ 致 美咲妈妈（制作・佐久间）</strong><br>
+            感谢您的咨询。非常抱歉，纱纪是在工坊里纯手工制作、世上独一无二的人偶，目前没有市售周边的计划。欢迎再来节目里和她见面哦。
+          </div>
+        </div>
+
+        <!-- No.036 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.036]</span>
+            <span class="post-title" data-ja="第102回の紙ひこうき、すごく飛びます！" data-zh="第102期的纸飞机飞得超级远！">第102回の紙ひこうき、すごく飛びます！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="颯太のママ" data-zh="飒太的妈妈">颯太のママ</span>
+            <span class="post-date">2003/04/13 (Sun) 10:25</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            一昨日の放送でお世話になった松本颯太（まつもと そうた）の母です。スタジオで作ったストローの紙ひこうきが気に入って、昨日も今日も朝から公園でずっと飛ばして遊んでいます。<br>
+            テレビに映った自分の姿を見て少し照れていましたが、家族にとって一生の宝物になりました！
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            我是前天播出时承蒙关照的松本飒太（Matsumoto Souta）的母亲。他在演播室做的吸管纸飞机特别喜欢，昨天和今天一大早就去公园里一直飞着玩。<br>
+            看到电视里自己的样子还有点害羞，但这已经成为我们全家人一生的珍宝了！
+          </div>
+        </div>
+
+        <!-- 削除ログ（高橋悠真の放送後） -->
+        <div class="deleted-post"
+             data-ja="[No.035] ※この記事は管理人（佐久間）により削除されました。（2003/03/10）"
+             data-zh="[No.035] ※该帖已被管理员（佐久间）删除。（2003/03/10）">
+          [No.035] ※この記事は管理人（佐久間）により削除されました。（2003/03/10）
+        </div>
+
+        <!-- ★失踪者4：高橋 悠真の親（データ破損） -->
+        <div class="bbs-post corrupted-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.034]</span>
+            <span class="corrupted-title" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="悠真（ゆうま）の父" data-zh="悠真（Yuuma）的父亲">悠真（ゆうま）の父</span>
+            <span class="post-date">2003/02/22 (Sat) 10:05</span>
+          </div>
+          <div class="corrupted-body"
+               data-ja="※データ破損のため記事を表示できません。"
+               data-zh="※由于数据损坏，无法显示帖子内容。">
+            ※データ破損のため記事を表示できません。
+          </div>
+        </div>
+
+        <!-- No.032 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.032]</span>
+            <span class="post-title" data-ja="幼稚園で手あそび歌が流行っています" data-zh="幼儿园里正在流行节目里的手指谣">幼稚園で手あそび歌が流行っています</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="浦和の保育士" data-zh="浦和的幼师">浦和の保育士</span>
+            <span class="post-date">2003/01/20 (Mon) 19:15</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            市内の幼稚園で働いています。最近、園児たちの間で『ゆめの森』のおわかれの歌が人気で、お帰りの会の前にみんなで歌っています！<br>
+            振り付けも可愛らしくて覚えやすいですね。これからも応援しています。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            我在市里的幼儿园工作。最近小朋友们之间很流行《梦幻之森》的道别之歌，放学集合前大家都会一起唱！<br>
+            动作既可爱又好记，今后也会一直支持你们的。
+          </div>
+          <div class="staff-reply" data-lang="ja">
+            <strong>＞ 浦和の保育士 様（制作・佐久間）</strong><br>
+            幼稚園で歌ってくださっているとは光栄です。子供たちが口ずさんでくれていると聞いて制作の励みになります。
+          </div>
+          <div class="staff-reply" data-lang="zh">
+            <strong>＞ 致 浦和的幼师（制作・佐久间）</strong><br>
+            能在幼儿园里传唱真是我们的荣幸。听到孩子们会哼唱这首歌，对我们制作团队也是莫大的鼓励。
+          </div>
+        </div>
+
+        <!-- No.031 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.031]</span>
+            <span class="post-title" data-ja="クリスマス前に素敵な思い出ができました" data-zh="圣诞节前留下了美好的回忆">クリスマス前に素敵な思い出ができました</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="琴音ママ" data-zh="琴音妈妈">琴音ママ</span>
+            <span class="post-date">2002/12/22 (Sun) 16:40</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            第87回に出演した山口琴音（やまぐち ことね）の母です。セロファンで作ったステンドグラス風の飾り、さっそくリビングの窓に貼りました！昼間は光が透けてとっても綺麗です。<br>
+            優しいお兄さんスタッフさんたちのおかげで、人見知りの娘も楽しく工作ができました。本当にありがとうございました。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            我是参演第87期的山口琴音（Yamaguchi Kotone）的母亲。用玻璃纸做的彩绘玻璃风挂饰，孩子一回来就立刻贴在客厅窗户上了！白天阳光透进来漂亮极了。<br>
+            多亏了温柔的工作人员大哥哥们，原本认生的女儿也开心地完成了手工。真的非常感谢。
+          </div>
+        </div>
+
+        <!-- No.029 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.029]</span>
+            <span class="post-title" data-ja="再放送の予定はありますか？" data-zh="请问有重播的计划吗？">再放送の予定はありますか？</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="テレビっ子主婦" data-zh="爱看电视的主妇">テレビっ子主婦</span>
+            <span class="post-date">2002/11/05 (Tue) 21:15</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            いつも親子で録画して拝見しています！以前見逃してしまった回があるのですが、夕方などの時間帯に再放送される予定はないのでしょうか？
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            一直和孩子一起录下来收看！以前有几期不小心错过了，请问有在傍晚等时段重播的计划吗？
+          </div>
+          <div class="staff-reply" data-lang="ja">
+            <strong>＞ テレビっ子主婦 様（制作・佐久間）</strong><br>
+            いつもご覧いただきありがとうございます。大変申し訳ございませんが、当番組は再放送およびビデオ化等の予定は一切ございません。その夜、一度きりの放送だからこそ意味があると考えております。
+          </div>
+          <div class="staff-reply" data-lang="zh">
+            <strong>＞ 致 爱看电视的主妇（制作・佐久间）</strong><br>
+            感谢您一直以来的收看。非常抱歉，本节目完全没有重播及发行录像带的计划。我们认为，正因为节目是每晚独一份的播出，才具有特别的意义。
+          </div>
+        </div>
+
+        <!-- No.028 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.028]</span>
+            <span class="post-title" data-ja="紙コップのけん玉できました！" data-zh="纸杯剑玉做好啦！">紙コップのけん玉できました！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="りょうた（5さい）" data-zh="亮太（5岁）">りょうた（5さい）</span>
+            <span class="post-date">2002/09/14 (Sat) 16:08</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            さきちゃんこんにちは。きのうテレビでやってたかみコップのけんだまをママとつくりました。3かいれんぞくではいったよ！（母代筆）
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            小熊纱纪你好。昨天电视里教的纸杯剑玉我和妈妈一起做出来了。连续接住了3次哦！（母亲代笔）
+          </div>
+          <div class="staff-reply" data-lang="ja">
+            <strong>＞ りょうたくんへ（制作・佐久間）</strong><br>
+            3回連続成功すごいね！サキちゃんも本番では1回しか入らなかったから、りょうたくんの勝ちだね。
+          </div>
+          <div class="staff-reply" data-lang="zh">
+            <strong>＞ 致 亮太小朋友（制作・佐久间）</strong><br>
+            连续成功3次太厉害啦！纱纪在正式录制时也只接住1次，所以是亮太赢了哦。
+          </div>
+        </div>
+
+        <!-- 削除ログ（田辺春奈の放送後） -->
+        <div class="deleted-post"
+             data-ja="[No.027] ※この記事は管理人（佐久間）により削除されました。（2002/08/25）"
+             data-zh="[No.027] ※该帖已被管理员（佐久间）删除。（2002/08/25）">
+          [No.027] ※この記事は管理人（佐久間）により削除されました。（2002/08/25）
+        </div>
+
+        <!-- ★失踪者3：田辺 春奈の親（データ破損） -->
+        <div class="bbs-post corrupted-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.026]</span>
+            <span class="corrupted-title" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="はるなママ" data-zh="春奈（Haruna）妈妈">はるなママ</span>
+            <span class="post-date">2002/08/10 (Sat) 14:18</span>
+          </div>
+          <div class="corrupted-body"
+               data-ja="※データ破損のため記事を表示できません。"
+               data-zh="※由于数据损坏，无法显示帖子内容。">
+            ※データ破損のため記事を表示できません。
+          </div>
+        </div>
+
+        <!-- No.024 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.024]</span>
+            <span class="post-title" data-ja="手作りの温かみがあって大好きです" data-zh="很有手工的温暖感，非常喜欢">手作りの温かみがあって大好きです</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="与野の主婦" data-zh="与野的主妇">与野の主婦</span>
+            <span class="post-date">2002/06/12 (Wed) 13:35</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            最近はCGを使った派手な子供番組が多いですが、『ゆめの森』は素朴で温かい雰囲気があって親の私までほっこりします。<br>
+            毎週ビデオにタイマー録画して、土曜の朝ごはんのときに子供と一緒に見るのが習慣になりました。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            最近用了CG特效的华丽儿童节目很多，但《梦幻之森》却有着质朴又温暖的氛围，连身为家长的我都觉得心里暖洋洋的。<br>
+            每周定时用录像带录下来，周六吃早饭时和孩子一起看已经成了习惯。
+          </div>
+        </div>
+
+        <!-- No.023 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.023]</span>
+            <span class="post-title" data-ja="カエルがぴょんぴょん跳ねて大喜びです" data-zh="小青蛙蹦蹦跳跳的，孩子开心极了">カエルがぴょんぴょん跳ねて大喜びです</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="拓海パパ" data-zh="拓海爸爸">拓海パパ</span>
+            <span class="post-date">2002/04/07 (Sun) 13:50</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            第51回に出た小林拓海（こばやし たくみ）の父です。牛乳パックと輪ゴムだけであんなによく跳ねるカエルが作れるなんて大人も感心しました。<br>
+            番組を見ていた近所のお友達にも作り方を教えてあげて、みんなで競走させています！
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            我是参演第51期的小林拓海（Kobayashi Takumi）的父亲。只用牛奶盒和橡皮筋就能做出跳得那么高的青蛙，连大人都佩服。<br>
+            他还把做法教给了同样看节目的邻居小伙伴，大家正比赛让青蛙跳远呢！
+          </div>
+        </div>
+
+        <!-- No.021 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.021]</span>
+            <span class="post-title" data-ja="おひなさま飾りました" data-zh="女儿节人偶摆出来啦">おひなさま飾りました</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="彩乃の母" data-zh="彩乃的母亲">彩乃の母</span>
+            <span class="post-date">2002/02/24 (Sun) 19:20</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            第45回で折り紙を教えていただいた中村彩乃（なかむら あやの）の母です。スタジオで作ったおひなさま、さっそく玄関に飾っています。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            我是第45期学习折纸的中村彩乃（Nakamura Ayano）的母亲。在演播室折的女儿节人偶，回来就立刻摆在玄关啦。
+          </div>
+        </div>
+
+        <!-- No.019 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.019]</span>
+            <span class="post-title" data-ja="似顔絵ハガキを紹介していただきました！" data-zh="寄去的肖像画明信片在节目里被展示了！">似顔絵ハガキを紹介していただきました！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="あやのママ（越谷市）" data-zh="彩乃妈妈（越谷市）">あやのママ（越谷市）</span>
+            <span class="post-date">2002/02/02 (Sat) 10:12</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            先月お送りした娘のサキちゃんの似顔絵が、昨日の放送で紹介されて朝から家族で大騒ぎでした！<br>
+            画面越しに名前を呼んでもらえて、娘は一日中ニコニコしています。録画したテープは永久保存版にします。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            上个月寄去的女儿画的小熊纱纪肖像画，在昨天的节目里被展示了，一大早全家人就激动得不行！<br>
+            隔着屏幕被喊到名字，女儿一整天都笑眯眯的。录下来的录像带我们要永久珍藏。
+          </div>
+        </div>
+
+        <!-- 削除ログ（小島直哉の放送後） -->
+        <div class="deleted-post"
+             data-ja="[No.018] ※この記事は管理人（佐久間）により削除されました。（2002/01/28）"
+             data-zh="[No.018] ※该帖已被管理员（佐久间）删除。（2002/01/28）">
+          [No.018] ※この記事は管理人（佐久間）により削除されました。（2002/01/28）
+        </div>
+
+        <!-- ★失踪者2：小島 直哉の親（データ破損） -->
+        <div class="bbs-post corrupted-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.017]</span>
+            <span class="corrupted-title" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="直哉（なおや）の母" data-zh="直哉（Naoya）的母亲">直哉（なおや）の母</span>
+            <span class="post-date">2002/01/12 (Sat) 09:50</span>
+          </div>
+          <div class="corrupted-body"
+               data-ja="※データ破損のため記事を表示できません。"
+               data-zh="※由于数据损坏，无法显示帖子内容。">
+            ※データ破損のため記事を表示できません。
+          </div>
+        </div>
+
+        <!-- No.015 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.015]</span>
+            <span class="post-title" data-ja="クリスマス工作の回が楽しみです" data-zh="很期待圣诞手工那一期">クリスマス工作の回が楽しみです</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="だいきパパ" data-zh="大树爸爸">だいきパパ</span>
+            <span class="post-date">2001/12/08 (Sat) 22:18</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            次回はクリスマス特集とのこと、息子と一緒に折り紙とモールを用意して待っています！<br>
+            サンタさんの飾りかな？と親子で予想しながら楽しみにしています。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            听说下期是圣诞节特辑，我已经和儿子一起准备好折纸和扭扭棒等着啦！<br>
+            父子俩正一边猜是不是做圣诞老人挂饰，一边满心期待着。
+          </div>
+        </div>
+
+        <!-- No.014 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.014]</span>
+            <span class="post-title" data-ja="3000HITキリ番ゲットしました！" data-zh="抢到了3000访问量的整百纪念号！">3000HITキリ番ゲットしました！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="通りすがりの大学生" data-zh="路过的大学生">通りすがりの大学生</span>
+            <span class="post-date">2001/10/14 (Sun) 01:58</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            夜更かししてネットサーフィンしていたら偶然たどり着きました。アクセスカウンターがちょうど「003000」だったので記念カキコです！<br>
+            トップページのサキちゃんの写真、じっと見ていると目が合いそうでなんだか不思議な魅力がありますね（笑）。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            熬夜上网冲浪时偶然逛到这里。看到访问计数器正好是“003000”就留个纪念帖！<br>
+            首页上小熊纱纪的照片，盯着看总觉得像要跟它对上视线一样，有种莫名奇妙的吸引力呢（笑）。
+          </div>
+        </div>
+
+        <!-- No.012 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.012]</span>
+            <span class="post-title" data-ja="おたよりの宛先を教えてください" data-zh="请问来信该寄到哪个地址？">おたよりの宛先を教えてください</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="さいたま市民" data-zh="埼玉市民">さいたま市民</span>
+            <span class="post-date">2001/08/26 (Sun) 15:20</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            子供がサキちゃんにファンレターを書きたいと言っているのですが、テレビ武州の番組係宛てにお送りすれば届きますでしょうか？
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            孩子说想给小熊纱纪写粉丝信，请问寄到武州电视台的节目组收就能送到吗？
+          </div>
+          <div class="staff-reply" data-lang="ja">
+            <strong>＞ さいたま市民 様（制作・佐久間）</strong><br>
+            はい、テレビ武州『クマのサキちゃんとゆめの森』おたより係宛てにお送りいただければ、責任を持ってサキちゃんにお渡しいたします。お待ちしております。
+          </div>
+          <div class="staff-reply" data-lang="zh">
+            <strong>＞ 致 埼玉市民（制作・佐久间）</strong><br>
+            是的，只要寄往武州电视台《小熊纱纪与梦幻之森》来信组收，我们一定会亲手交给纱纪。期待您的来信。
+          </div>
+        </div>
+
+        <!-- No.011 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.011]</span>
+            <span class="post-title" data-ja="第18回の風鈴、涼しげな音が鳴っています" data-zh="第18期的风铃正发出清凉的声响">第18回の風鈴、涼しげな音が鳴っています</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="遥のおばあちゃん" data-zh="遥的外婆">遥のおばあちゃん</span>
+            <span class="post-date">2001/08/05 (Sun) 11:12</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            先日の放送に孫の清水遥（しみず はるか）が出演させていただきました。紙コップに絵を描いて作った風鈴を軒先に吊るしたところ、風が吹くたびに可愛らしい音が鳴って孫も大満足です。<br>
+            暑い日が続きますが、サキちゃんやスタッフの皆様もお身体にお気をつけください。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            前几天的节目承蒙照顾，外孙女清水遥（Shimizu Haruka）有幸参演了。用纸杯做的风铃挂在屋檐下，风一吹就发出清脆可爱的声音，外孙女开心极了。<br>
+            炎热的天气还在继续，小熊纱纪和各位工作人员也请多保重身体。
+          </div>
+        </div>
+
+        <!-- 削除ログ（江口理子の放送後） -->
+        <div class="deleted-post"
+             data-ja="[No.009] ※この記事は管理人（佐久間）により削除されました。（2001/07/04）"
+             data-zh="[No.009] ※该帖已被管理员（佐久间）删除。（2001/07/04）">
+          [No.009] ※この記事は管理人（佐久間）により削除されました。（2001/07/04）
+        </div>
+
+        <!-- ★失踪者1：江口 理子の親（データ破損） -->
+        <div class="bbs-post corrupted-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.008]</span>
+            <span class="corrupted-title" data-ja="※データ破損" data-zh="※数据损坏">※データ破損</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="理子（りこ）のママ" data-zh="理子（Riko）的妈妈">理子（りこ）のママ</span>
+            <span class="post-date">2001/06/23 (Sat) 13:15</span>
+          </div>
+          <div class="corrupted-body"
+               data-ja="※データ破損のため記事を表示できません。"
+               data-zh="※由于数据损坏，无法显示帖子内容。">
+            ※データ破損のため記事を表示できません。
+          </div>
+        </div>
+
+        <!-- No.006 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.006]</span>
+            <span class="post-title" data-ja="スタジオ見学の応募について" data-zh="关于演播室参观的报名">スタジオ見学の応募について</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="大宮の母" data-zh="大宫的母亲">大宮の母</span>
+            <span class="post-date">2001/05/28 (Mon) 11:40</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            番組の最後に流れていたおともだち募集を見て応募しました！<br>
+            まだ小学校に上がったばかりで緊張しそうですが、ご縁がありましたらぜひサキちゃんに会いに行きたいです。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            看到节目最后播出的小伙伴招募信息就报名了！<br>
+            孩子才刚上小学可能会有些紧张，如果有缘抽中的话，一定带他去见小熊纱纪。
+          </div>
+        </div>
+
+        <!-- No.004 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.004]</span>
+            <span class="post-title" data-ja="先日の第6回でお世話になりました！" data-zh="前几天的第6期承蒙关照了！">先日の第6回でお世話になりました！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="健太の母" data-zh="健太的母亲">健太の母</span>
+            <span class="post-date">2001/05/13 (Sun) 17:05</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            5月11日放送の第6回にゲスト出演した佐藤健太（さとう けんた）の母です。新聞紙で作った大きなかぶとを被って、翌日さっそく近所の友達に自慢していました！<br>
+            深夜の放送なのでビデオに録って朝一番に家族みんなで拝見しました。素敵な体験をありがとうございました。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            我是5月11日播出的第6期嘉宾佐藤健太（Satou Kenta）的母亲。孩子戴着报纸折的大头盔，第二天一早就去跟邻居小伙伴炫耀了！<br>
+            因为是深夜播出，我们用录像带录了下来，早上和全家人一起观看了。非常感谢这次美好的体验。
+          </div>
+        </div>
+
+        <!-- No.002 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.002]</span>
+            <span class="post-title" data-ja="偶然チャンネルを合わせて見つけました！" data-zh="偶然换台发现的宝藏节目！">偶然チャンネルを合わせて見つけました！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="夜更かしママ" data-zh="熬夜妈妈">夜更かしママ</span>
+            <span class="post-date">2001/04/21 (Sat) 02:05</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            赤ちゃんの夜泣きであやしているときにテレビをつけたら、可愛いクマの工作番組がやっていてびっくりしました。<br>
+            深夜にほっとする優しい番組ですね。これから毎週楽しみにしています！
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            半夜哄宝宝睡觉时打开电视，竟然在播这么可爱的小熊手工节目，吓了一跳。<br>
+            真是一档在深夜让人倍感安心的温柔节目呢。今后每周都会期待播出的！
+          </div>
+          <div class="staff-reply" data-lang="ja">
+            <strong>＞ 夜更かしママ 様（制作・佐久間）</strong><br>
+            深夜の放送をご覧いただきありがとうございます。夜更かしのお母さん方にも楽しんでいただけるよう、温かい森の世界を届けてまいります。
+          </div>
+          <div class="staff-reply" data-lang="zh">
+            <strong>＞ 致 熬夜妈妈（制作・佐久间）</strong><br>
+            感谢您在深夜收看本节目。为了让熬夜的妈妈们也能感到放松愉快，我们会继续为大家带来温暖的森林世界。
+          </div>
+        </div>
+
+        <!-- No.001 開設挨拶 -->
+        <div class="bbs-post">
+          <div class="bbs-post-header">
+            <span class="post-no">[No.001]</span>
+            <span class="post-title" data-ja="おたより掲示板オープン！" data-zh="来信留言板正式开放！">おたより掲示板オープン！</span><br>
+            <span data-ja="投稿者：" data-zh="发帖人：">投稿者：</span><span class="post-author" data-ja="制作担当・佐久間" data-zh="制作负责人・佐久间">制作担当・佐久間</span>
+            <span class="post-date">2001/04/06 (Fri) 25:45</span>
+          </div>
+          <div class="bbs-post-body" data-lang="ja">
+            『クマのサキちゃんとゆめの森』公式掲示板へようこそ！<br>
+            番組を見たおともだちや、おうちの方からのメッセージを待っています。
+          </div>
+          <div class="bbs-post-body" data-lang="zh">
+            欢迎来到《小熊纱纪与梦幻之森》官方留言板！<br>
+            期待收看过节目的小朋友和家长们的留言哦。
+          </div>
+        </div>
+
+      </div>
+    </td>
+  </tr>
+
+  <tr>
+    <td colspan="2" class="footer-cell"
+        data-ja="Copyright (C) 2001-2003 テレビ武州 / 制作・著作：佐久間 恒一 All Rights Reserved."
+        data-zh="Copyright (C) 2001-2003 武州电视台 / 制作・著作：佐久间 恒一（Sakuma Kouichi） All Rights Reserved.">
+      Copyright (C) 2001-2003 テレビ武州 / 制作・著作：佐久間 恒一 All Rights Reserved.
+    </td>
+  </tr>
+</table>
+
+<script src="i18n.js"></script>
+<script>
+  function postClosedAlert() {
+    const lang = window.ArgI18n ? window.ArgI18n.getLang() : "ja";
+    alert(lang === "zh"
+      ? "节目已经结束了。已经不需要新的小伙伴了。"
+      : "番組は終了しました。もう新しいおともだちは必要ありません。");
+  }
+</script>
+</body>
+</html>
