@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title data-ja="★クマのサキちゃんとゆめの森★ 公式ホームページ" data-zh="★小熊萨奇与梦之森★ 官方网站">
+    ★クマのサキちゃんとゆめの森★ 公式ホームページ
+  </title>
+  <style>
+    /* 2000年代初期のレトロWeb風スタイル */
+    body {
+      background-color: #fff8dc;
+      background-image: radial-gradient(#f0d890 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: #4a2e1b;
+      font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 16px;
+      position: relative;
+    }
+
+    a {
+      color: #cc3300;
+      text-decoration: underline;
+    }
+    a:hover {
+      background-color: #ffeb99;
+    }
+
+    .main-table {
+      width: 720px;
+      max-width: 100%;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 3px double #d2691e;
+      border-collapse: collapse;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-cell {
+      background-color: #ffcc66;
+      border-bottom: 2px dashed #d2691e;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .program-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #8b2500;
+      text-shadow: 2px 2px 0px #ffffff;
+      margin: 4px 0;
+    }
+
+    .sub-title {
+      font-size: 12px;
+      color: #5c3a21;
+    }
+
+    .counter-box {
+      display: inline-block;
+      background-color: #000000;
+      color: #00ff00;
+      font-family: "Courier New", monospace;
+      font-size: 16px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      padding: 2px 8px;
+      border: 2px inset #888888;
+      margin-top: 6px;
+    }
+
+    .menu-cell {
+      width: 170px;
+      vertical-align: top;
+      background-color: #fff3d1;
+      border-right: 2px dashed #d2691e;
+      padding: 12px;
+    }
+
+    .menu-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .menu-list li {
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dotted #c99e67;
+    }
+
+    .content-cell {
+      vertical-align: top;
+      padding: 16px;
+      line-height: 1.7;
+    }
+
+    .section-box {
+      border: 1px solid #d2691e;
+      background-color: #fffdf7;
+      padding: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      background-color: #ffe0a3;
+      color: #7a2000;
+      font-weight: bold;
+      padding: 4px 8px;
+      margin: -10px -10px 10px -10px;
+      border-bottom: 1px solid #d2691e;
+    }
+
+    .new-badge {
+      color: #ff0000;
+      font-weight: bold;
+      font-size: 11px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .news-log {
+      height: 110px;
+      overflow-y: scroll;
+      border: 1px inset #cccccc;
+      background-color: #ffffff;
+      padding: 6px;
+      font-size: 12px;
+    }
+
+    /* 番組シーン写真（横長4:3比率に合わせて調整） */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .scene-item {
+      border: 1px solid #c99e67;
+      background-color: #ffffff;
+      padding: 4px;
+      text-align: center;
+    }
+
+    .scene-item img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      background-color: #fff7e6;
+    }
+
+    .scene-cap {
+      font-size: 11px;
+      color: #5c3a21;
+      margin-top: 4px;
+    }
+
+    /* 番組動画枠（横長映像に合わせて調整） */
+    .video-box {
+      text-align: center;
+    }
+
+    .video-box video {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 4 / 3;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      background-color: #000000;
+      border: 2px inset #cccccc;
+    }
+
+    .video-cap {
+      font-size: 11px;
+      color: #5c3a21;
+      margin-top: 6px;
+    }
+
+    .banner-box {
+      margin-top: 20px;
+      padding: 6px;
+      border: 1px solid #999999;
+      background-color: #f4f4f4;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .footer-cell {
+      background-color: #f5deb3;
+      border-top: 1px solid #d2691e;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    /* サキちゃん写真のスタイル */
+    .saki-photo {
+      width: 145px;
+      height: 145px;
+      object-fit: cover;
+      border: 2px solid #c99e67;
+      background-color: #fff7e6;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* 背景に敷き詰めるキーワードレイヤー */
+    #cursed-bg {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", "SimSun", serif;
+      font-size: 19px;
+      font-weight: bold;
+      line-height: 1.55;
+      letter-spacing: 0.14em;
+      word-break: break-all;
+      color: #6b0000;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+
+    body.glitched #cursed-bg {
+      display: block;
+    }
+
+    .kw-bright {
+      color: #d91e1e;
+      text-shadow: 0 0 6px rgba(255, 0, 0, 0.45);
+    }
+
+    /* 隠しギミック発動時の不気味な反転スタイル */
+    body.glitched {
+      background-color: #0d0000;
+      background-image: none;
+      color: #ff3333;
+    }
+    body.glitched .main-table {
+      background-color: rgba(22, 0, 0, 0.86);
+      border-color: #990000;
+      color: #ff4444;
+    }
+    body.glitched .section-box,
+    body.glitched .menu-cell,
+    body.glitched .header-cell,
+    body.glitched .footer-cell,
+    body.glitched .section-heading,
+    body.glitched .news-log,
+    body.glitched .scene-item,
+    body.glitched .banner-box {
+      background-color: rgba(28, 0, 0, 0.82);
+      border-color: #880000;
+      color: #ff4444;
+    }
+    body.glitched .scene-cap,
+    body.glitched .video-cap {
+      color: #ff6666;
+    }
+    body.glitched .saki-photo,
+    body.glitched .scene-item img {
+      filter: contrast(190%) saturate(180%) hue-rotate(-35deg) brightness(65%);
+      border-color: #ff0000;
+    }
+    body.glitched .video-box video {
+      border-color: #990000;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 5回クリック時に背景一面に敷き詰められる文字レイヤー -->
+<div id="cursed-bg" aria-hidden="true"></div>
+
+<!--
+  ===================================================================
+  [制作メモ - 2000.11.04]
+  あの日からずっと時間が止まっている。
+  亜紀（Sakuma Aki）の誕生日も、血液型も、左目の下の小さなほくろも、全部バラバラになってしまった。
+  でも大丈夫。テレビの向こうから少しずつ集めれば、きっとまた会える。
+  ===================================================================
+-->
+
+<table class="main-table">
+  <tr>
+    <td colspan="2" class="header-cell">
+      <div class="sub-title"
+           data-ja="テレビ武州 深夜のおやすみ番組"
+           data-zh="武州电视台 深夜晚安节目">
+        テレビ武州 深夜のおやすみ番組
+      </div>
+      <div class="program-title"
+           data-ja="★ クマのサキちゃんとゆめの森 ★"
+           data-zh="★ 小熊萨奇与梦之森 ★">
+        ★ クマのサキちゃんとゆめの森 ★
+      </div>
+      <marquee behavior="scroll" direction="left" scrollamount="4"
+               style="background:#fff; border:1px solid #d2691e; padding:2px; margin:6px 0; font-size:12px;"
+               data-ja="♪ 毎週金曜 深夜25時30分〜放送中！ 早くみんなに会いたいんだよ ♪"
+               data-zh="♪ 每周五 深夜25点30分起播出！好想快点见到大家呀 ♪">
+        ♪ 毎週金曜 深夜25時30分〜放送中！ 早くみんなに会いたいんだよ ♪
+      </marquee>
+      <div style="font-size:12px;">
+        <span data-ja="あなたは " data-zh="你是第 ">あなたは </span>
+        <span class="counter-box" id="counter">004192</span>
+        <span data-ja=" 人目のおともだちです！" data-zh=" 位小朋友！"> 人目のおともだちです！</span>
+      </div>
+    </td>
+  </tr>
+
+  <tr>
+    <!-- 左メニュー -->
+    <td class="menu-cell">
+      <ul class="menu-list">
+        <li>🐻 <a href="sakichan.html" data-ja="トップページ" data-zh="首页">トップページ</a></li>
+        <li>📺 <a href="#about" data-ja="サキちゃんとは？" data-zh="什么是萨奇？">サキちゃんとは？</a></li>
+        <li>
+          📅 <a href="archive.html" data-ja="これまでの放送記録" data-zh="往期播出记录">これまでの放送記録</a>
+          <span class="new-badge">NEW!</span>
+        </li>
+        <li>✉️ <a href="bbs.html" data-ja="おたより掲示板" data-zh="来信留言板">おたより掲示板</a></li>
+        <li>🎬 <a href="staff.html" data-ja="スタッフ・制作" data-zh="制作人员">スタッフ・制作</a></li>
+      </ul>
+
+      <div class="banner-box">
+        <span data-ja="当サイトはリンクフリーです" data-zh="欢迎自由链接本站">当サイトはリンクフリーです</span><br>
+        <div style="width:96px; height:31px; margin:6px auto; background:#ffcc66; border:1px solid #8b2500; line-height:31px; font-weight:bold; color:#8b2500; font-size:11px;"
+             data-ja="クマのサキちゃん" data-zh="小熊萨奇">
+          クマのサキちゃん
+        </div>
+        <span data-ja="※無断転載禁止" data-zh="※禁止擅自转载">※無断転載禁止</span>
+      </div>
+    </td>
+
+    <!-- メインコンテンツ -->
+    <td class="content-cell">
+      <div class="section-box" id="about">
+        <div class="section-heading"
+             data-ja="■ クマのサキちゃんのご紹介"
+             data-zh="■ 小熊萨奇介绍">
+          ■ クマのサキちゃんのご紹介
+        </div>
+        <table style="width:100%; border-collapse:collapse;">
+          <tr>
+            <td style="width:160px; text-align:center; vertical-align:top;">
+              <!-- 番組マスコット写真（クリックギミック付き） -->
+              <img id="saki-illust" class="saki-photo" src="saki.jpg"
+                   alt="クマのサキちゃん"
+                   data-title-ja="サキちゃん"
+                   data-title-zh="萨奇"
+                   title="サキちゃん">
+              <div id="saki-caption" style="font-size:11px; color:#777; margin-top:4px;">▲サキちゃん（7さい）</div>
+            </td>
+            <td style="vertical-align:top; padding-left:10px;">
+              <div data-lang="ja">
+                森の奥からやってきた、工作が大好きなクマの女の子（？）。<br>
+                毎週、スタジオに遊びに来てくれたおともだちと一緒に、楽しいお絵描きや歌をするよ！<br><br>
+                <div style="background:#fff0f0; border:1px dashed #cc0000; padding:6px; font-size:13px;">
+                  <strong>★サキちゃんとのやくそく★</strong><br>
+                  番組のさいごにサキちゃんが聞いたら、元気よく答えてね！<br>
+                  <span style="color:#b30000; font-weight:bold;">「〇〇ちゃんのいちばん大切なもの、サキちゃんにもわけてね」</span>
+                </div>
+              </div>
+              <div data-lang="zh">
+                从森林深处走出来的、最喜欢做手工的小熊女孩（？）。<br>
+                每周都会和来到演播室玩耍的小伙伴一起，开心地画画、唱歌哦！<br><br>
+                <div style="background:#fff0f0; border:1px dashed #cc0000; padding:6px; font-size:13px;">
+                  <strong>★和萨奇的约定★</strong><br>
+                  节目最后萨奇提问时，要精神满满地回答哦！<br>
+                  <span style="color:#b30000; font-weight:bold;">“〇〇小朋友最珍贵的东西，也分给萨奇一点吧”</span>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="section-box">
+        <div class="section-heading"
+             data-ja="■ 番組シーン写真"
+             data-zh="■ 节目画面截图">
+          ■ 番組シーン写真
+        </div>
+        <div class="scene-grid">
+          <div class="scene-item">
+            <img class="scene-img" src="scene1.jpg" alt="番組シーン1">
+            <div class="scene-cap"
+                 data-ja="「みんな、こんにちは！」"
+                 data-zh="“大家，你好！”">
+              「みんな、こんにちは！」
+            </div>
+          </div>
+          <div class="scene-item">
+            <img class="scene-img" src="scene2.jpg" alt="番組シーン2">
+            <div class="scene-cap"
+                 data-ja="工作コーナー：森の動物づくり"
+                 data-zh="手工环节：制作森林小动物">
+              工作コーナー：森の動物づくり
+            </div>
+          </div>
+          <div class="scene-item">
+            <img class="scene-img" src="scene3.jpg" alt="番組シーン3">
+            <div class="scene-cap"
+                 data-ja="おわかれの歌"
+                 data-zh="道别之歌（下周再一起玩吧）">
+              おわかれの歌
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-heading"
+             data-ja="■ 番組映像"
+             data-zh="■ 节目影像">
+          ■ 番組映像
+        </div>
+        <div class="video-box">
+          <video id="program-video" controls preload="metadata" poster="scene1.jpg">
+            <source id="program-video-source" src="video_1.mp4" type="video/mp4">
+            <span data-ja="お使いのブラウザは動画再生に対応していません。" data-zh="您的浏览器不支持视频播放。">
+              お使いのブラウザは動画再生に対応していません。
+            </span>
+          </video>
+          <div id="video-cap" class="video-cap">▲ 番組映像</div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-heading"
+             data-ja="■ 更新履歴（What's New!）"
+             data-zh="■ 更新记录（What's New!）">
+          ■ 更新履歴（What's New!）
+        </div>
+        <div class="news-log">
+          <div data-lang="ja">
+            <strong>2003/09/26</strong> 第124回（最終回）の放送記録を追加しました。長い間ありがとうございました。<br>
+            <strong>2003/09/19</strong> おたより掲示板の書き込みを一部整理しました。<br>
+            <strong>2003/08/15</strong> 夏休み特別企画！スタジオ見学の募集は終了しました。<br>
+            <strong>2001/04/06</strong> 『クマのサキちゃんとゆめの森』公式ホームページ開設！
+          </div>
+          <div data-lang="zh">
+            <strong>2003/09/26</strong> 添加了第124期（最终回）的播出记录。感谢大家长期以来的陪伴。<br>
+            <strong>2003/09/19</strong> 整理了来信留言板中的部分发言。<br>
+            <strong>2003/08/15</strong> 暑假特别企划！演播室参观报名已截止。<br>
+            <strong>2001/04/06</strong> 《小熊萨奇与梦之森》官方网站正式上线！
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:#666666;"
+           data-lang="ja">
+        ※このホームページは2003年9月の放送終了時のアーカイブ状態を保存しています。<br>
+        ※番組に関するお問い合わせは制作担当（佐久間 恒一 / Sakuma Kouichi）まで。
+      </div>
+      <div style="font-size:12px; color:#666666;"
+           data-lang="zh">
+        ※本网页保留了2003年9月节目停播时的归档状态。<br>
+        ※有关节目的咨询请联系制作负责人（佐久間 恒一 / Sakuma Kouichi）。
+      </div>
+    </td>
+  </tr>
+
+  <tr>
+    <td colspan="2" class="footer-cell"
+        data-ja="Copyright (C) 2001-2003 テレビ武州 / 制作・著作：佐久間 恒一（Sakuma Kouichi） All Rights Reserved."
+        data-zh="Copyright (C) 2001-2003 武州电视台 / 制作・著作：佐久間 恒一（Sakuma Kouichi） All Rights Reserved.">
+      Copyright (C) 2001-2003 テレビ武州 / 制作・著作：佐久間 恒一（Sakuma Kouichi） All Rights Reserved.
+    </td>
+  </tr>
+</table>
+
+<script src="i18n.js"></script>
+<script>
+  let clickCount = 0;
+  let isGlitched = false;
+
+  const sakiIllust = document.getElementById('saki-illust');
+  const sakiCaption = document.getElementById('saki-caption');
+  const counterEl = document.getElementById('counter');
+  const cursedBg = document.getElementById('cursed-bg');
+  const sceneImgs = document.querySelectorAll('.scene-img');
+  const programVideo = document.getElementById('program-video');
+  const programVideoSource = document.getElementById('program-video-source');
+  const videoCap = document.getElementById('video-cap');
+
+  const CURSED_VIDEO_SRC = "crying_sakuma.mp4";
+
+  function currentLang() {
+    return window.ArgI18n ? window.ArgI18n.getLang() : "ja";
+  }
+
+  function syncDynamicTexts() {
+    const lang = currentLang();
+    if (!isGlitched) {
+      sakiCaption.textContent = lang === "zh" ? "▲萨奇（7岁）" : "▲サキちゃん（7さい）";
+      videoCap.textContent = lang === "zh" ? "▲ 节目影像" : "▲ 番組映像";
+    } else {
+      sakiCaption.textContent = lang === "zh" ? "▲亚纪（Sakuma Aki）" : "▲あき（Sakuma Aki）";
+      videoCap.textContent = lang === "zh" ? "▲ 纪录影像" : "▲ 記録映像";
+      fillCursedBackground();
+    }
+  }
+
+  function fillCursedBackground() {
+    const lang = currentLang();
+    const words = lang === "zh" ? ["对不起", "原谅我"] : ["ゴメンナサイ", "ユルシテ"];
+    let html = "";
+    for (let i = 0; i < 450; i++) {
+      const word = words[i % 2];
+      if (i % 7 === 0) {
+        html += `<span class="kw-bright">${word}</span> `;
+      } else {
+        html += `${word} `;
+      }
+    }
+    cursedBg.innerHTML = html;
+  }
+
+  sakiIllust.addEventListener('click', () => {
+    clickCount++;
+    if (clickCount === 5) {
+      isGlitched = true;
+      fillCursedBackground();
+      sakiIllust.src = "aki.jpg";
+      sakiIllust.alt = "佐久間 亜紀（Sakuma Aki）";
+      sceneImgs.forEach((img) => {
+        img.src = "logo.jpg";
+        img.alt = "縫魂教 紋章";
+      });
+
+      programVideo.pause();
+      programVideo.removeAttribute("poster");
+      programVideoSource.src = CURSED_VIDEO_SRC;
+      programVideo.load();
+
+      document.body.classList.add('glitched');
+      counterEl.textContent = "20001104";
+      syncDynamicTexts();
+
+      const alertMsg = currentLang() === "zh"
+        ? "“……很快，就能见到亚纪了呢”"
+        : "「……もうすぐ、あきちゃんに、あえるね」";
+      alert(alertMsg);
+    }
+  });
+
+  if (window.ArgI18n) {
+    window.ArgI18n.onLangChange(() => {
+      syncDynamicTexts();
+    });
+  }
+  syncDynamicTexts();
+</script>
+
+</body>
+</html>
