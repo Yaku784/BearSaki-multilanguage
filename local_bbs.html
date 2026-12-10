@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ja="さいたま街角BBS - 地域密着コミュニティ掲示板（過去ログ閲覧室）"
+         data-zh="埼玉街头BBS - 本地社区生活论坛（历史存档阅览室）">
+    さいたま街角BBS - 地域密着コミュニティ掲示板（過去ログ閲覧室）
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 10px 40px;
+      background-color: #e9eef2;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: #1e293b;
+      font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", "Meiryo", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    a {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+    a:hover {
+      color: #dc2626;
+    }
+
+    .bbs-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 2px solid #64748b;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    /* ヘッダー */
+    .bbs-header {
+      background-color: #2b547e;
+      background-image: linear-gradient(180deg, #366494 0%, #234568 100%);
+      color: #ffffff;
+      padding: 16px 130px 16px 20px;
+      border-bottom: 3px solid #f59e0b;
+    }
+
+    .bbs-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bbs-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+
+    .status-pill {
+      background-color: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #f87171;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 2px;
+    }
+
+    .bbs-sub {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: #dbeafe;
+    }
+
+    /* ログインゲート画面 */
+    .login-gate {
+      padding: 34px 20px 44px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .notice-box {
+      background-color: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-left: 4px solid #dc2626;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #7f1d1d;
+      margin-bottom: 20px;
+    }
+
+    .login-card {
+      background-color: #f8fafc;
+      border: 1px solid #94a3b8;
+      padding: 20px 22px;
+    }
+
+    .login-card h2 {
+      margin: 0 0 14px 0;
+      font-size: 16px;
+      color: #1e3a8a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 6px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #64748b;
+      font-size: 14px;
+      background-color: #ffffff;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #2b547e;
+      color: #ffffff;
+      border: none;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .login-btn:hover {
+      background-color: #1e3a5f;
+    }
+
+    .login-error {
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* ログイン後の掲示板メイン画面 */
+    .bbs-main {
+      display: none;
+    }
+
+    .bbs-main.authenticated {
+      display: block;
+    }
+
+    .user-bar {
+      background-color: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .readonly-banner {
+      background-color: #fffbeb;
+      border-bottom: 1px solid #fcd34d;
+      padding: 7px 18px;
+      font-size: 12px;
+      color: #92400e;
+    }
+
+    /* カテゴリ・検索バー */
+    .filter-bar {
+      padding: 12px 18px;
+      background-color: #f8fafc;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-tab {
+      padding: 5px 11px;
+      background-color: #ffffff;
+      border: 1px solid #94a3b8;
+      color: #334155;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cat-tab.active {
+      background-color: #2b547e;
+      color: #ffffff;
+      border-color: #2b547e;
+      font-weight: bold;
+    }
+
+    .thread-search {
+      padding: 5px 10px;
+      border: 1px solid #94a3b8;
+      font-size: 12px;
+      width: 210px;
+    }
+
+    /* スレッド一覧テーブル */
+    .thread-list-area {
+      padding: 16px 18px;
+    }
+
+    .thread-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .thread-table th {
+      background-color: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      text-align: left;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .thread-table td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 10px;
+      vertical-align: middle;
+    }
+
+    .thread-row {
+      cursor: pointer;
+      transition: background-color 0.12s;
+    }
+    .thread-row:hover {
+      background-color: #f1f5f9;
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 11px;
+      border-radius: 2px;
+      white-space: nowrap;
+      font-weight: bold;
+    }
+    .cat-life { background-color: #dcfce7; color: #166534; }
+    .cat-event { background-color: #dbeafe; color: #1e40af; }
+    .cat-free { background-color: #fef3c7; color: #92400e; }
+    .cat-urban { background-color: #f3e8ff; color: #6b21a8; }
+
+    .thread-title-link {
+      color: #1d4ed8;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    /* スレッド詳細ビューア */
+    .thread-detail {
+      display: none;
+      margin: 0 18px 24px;
+      border: 2px solid #475569;
+      background-color: #f8fafc;
+    }
+
+    .thread-detail.active {
+      display: block;
+    }
+
+    .detail-header {
+      background-color: #334155;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .close-detail-btn {
+      background-color: #ffffff;
+      color: #1e293b;
+      border: none;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .post-op {
+      background-color: #ffffff;
+      padding: 16px 18px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+
+    .post-meta {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px dotted #cbd5e1;
+    }
+
+    .post-author {
+      font-weight: bold;
+      color: #0f766e;
+    }
+
+    .post-body {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #0f172a;
+    }
+
+    .cult-link-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background-color: #fef2f2;
+      border: 1px dashed #b91c1c;
+      font-size: 13px;
+    }
+
+    .cult-link-box a {
+      color: #b91c1c;
+      font-weight: bold;
+    }
+
+    .replies-area {
+      padding: 12px 18px 18px;
+    }
+
+    .reply-item {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .reply-meta {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .reply-body {
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+
+    .locked-reply-form {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background-color: #e2e8f0;
+      border: 1px solid #94a3b8;
+      font-size: 12px;
+      color: #475569;
+      text-align: center;
+    }
+
+    .bbs-footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 11px;
+      color: #64748b;
+      border-top: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      .bbs-header {
+        padding: 16px 120px 16px 14px;
+      }
+      .hide-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bbs-wrapper">
+  <header class="bbs-header">
+    <div class="bbs-title-row">
+      <h1 class="bbs-title" data-ja="さいたま街角BBS" data-zh="埼玉街头BBS">さいたま街角BBS</h1>
+      <span class="status-pill"
+            data-ja="一般公開終了・過去ログアーカイブ"
+            data-zh="停止对外公开・历史存档库">
+        一般公開終了・過去ログアーカイブ
+      </span>
+    </div>
+    <p class="bbs-sub"
+       data-ja="浦和・大宮・与野・県内エリアの生活相談・イベント・譲り合い・噂話掲示板"
+       data-zh="浦和・大宫・与野及县内地区的生活咨询・活动通知・闲置转让・街谈巷议论坛">
+      浦和・大宮・与野・県内エリアの生活相談・イベント・譲り合い・噂話掲示板
+    </p>
+  </header>
+
+  <!-- 1. 会員専用ログイン画面 -->
+  <section class="login-gate" id="login-gate">
+    <div class="notice-box" data-lang="ja">
+      <strong>【重要なお知らせ】</strong><br>
+      当掲示板は規約違反投稿の増加に伴い、新規会員登録および一般閲覧・新規書き込みサービスを終了いたしました。<br>
+      現在は<strong>サービス終了前に登録済みだった既存メンバーのみ</strong>、ログインして過去ログを閲覧できます。
+    </div>
+    <div class="notice-box" data-lang="zh">
+      <strong>【重要公告】</strong><br>
+      因违反版规的帖子不断增多，本论坛已正式停止新会员注册、公开浏览及新帖发布服务。<br>
+      目前<strong>仅限停服前已注册的老会员</strong>登录后查阅历史存档记录。
+    </div>
+
+    <div class="login-card">
+      <h2 data-ja="既存メンバー 過去ログ閲覧ログイン"
+          data-zh="老会员 历史存档阅览登录">
+        既存メンバー 過去ログ閲覧ログイン
+      </h2>
+      <div class="form-group">
+        <label for="login-id" data-ja="アカウントID" data-zh="账号ID">アカウントID</label>
+        <input type="text" id="login-id" class="form-input"
+               data-placeholder-ja="メンバーIDを入力"
+               data-placeholder-zh="请输入会员ID"
+               placeholder="メンバーIDを入力"
+               onkeydown="if(event.key==='Enter') handleLogin();">
+      </div>
+      <div class="form-group">
+        <label for="login-pass" data-ja="パスワード" data-zh="密码">パスワード</label>
+        <input type="password" id="login-pass" class="form-input"
+               data-placeholder-ja="パスワードを入力"
+               data-placeholder-zh="请输入密码"
+               placeholder="パスワードを入力"
+               onkeydown="if(event.key==='Enter') handleLogin();">
+      </div>
+      <button type="button" class="login-btn" onclick="handleLogin()"
+              data-ja="ログインして過去ログを見る"
+              data-zh="登录并查看历史存档">
+        ログインして過去ログを見る
+      </button>
+      <div class="login-error" id="login-error"></div>
+    </div>
+  </section>
+
+  <!-- 2. ログイン後に表示される掲示板本体 -->
+  <section class="bbs-main" id="bbs-main">
+    <div class="user-bar">
+      <div data-ja="ログイン中ユーザー：<strong>saki</strong> さん（閲覧専用モード）"
+           data-zh="当前登录用户：<strong>saki</strong>（仅限阅览模式）"
+           data-html="true">
+        ログイン中ユーザー：<strong>saki</strong> さん（閲覧専用モード）
+      </div>
+      <div data-ja="収録ログ期間：2000年〜2005年（全20スレッド）"
+           data-zh="收录存档时间：2000年〜2005年（共20个帖子）">
+        収録ログ期間：2000年〜2005年（全20スレッド）
+      </div>
+    </div>
+
+    <div class="readonly-banner"
+         data-ja="※アーカイブモードのため、新規スレッドの作成およびコメントの書き込み機能は停止しています。スレッドタイトルをクリックすると投稿内容と返信を表示します。"
+         data-zh="※当前处于归档模式，已停用发布新帖及回复评论功能。点击帖子标题即可查看主楼内容与全部回复。">
+      ※アーカイブモードのため、新規スレッドの作成およびコメントの書き込み機能は停止しています。スレッドタイトルをクリックすると投稿内容と返信を表示します。
+    </div>
+
+    <div class="filter-bar">
+      <div class="cat-tabs">
+        <button type="button" class="cat-tab active" onclick="setCategory('all', this)"
+                data-ja="すべて (20)" data-zh="全部 (20)">すべて (20)</button>
+        <button type="button" class="cat-tab" onclick="setCategory('life', this)"
+                data-ja="生活・相談 (6)" data-zh="生活・咨询 (6)">生活・相談 (6)</button>
+        <button type="button" class="cat-tab" onclick="setCategory('event', this)"
+                data-ja="地元イベント (5)" data-zh="本地活动 (5)">地元イベント (5)</button>
+        <button type="button" class="cat-tab" onclick="setCategory('free', this)"
+                data-ja="無料譲り合い (5)" data-zh="免费转让 (5)">無料譲り合い (5)</button>
+        <button type="button" class="cat-tab" onclick="setCategory('urban', this)"
+                data-ja="都市伝説・噂 (4)" data-zh="都市传说・传闻 (4)">都市伝説・噂 (4)</button>
+      </div>
+      <input type="text" id="thread-search" class="thread-search"
+             data-placeholder-ja="スレッド内検索..."
+             data-placeholder-zh="站内帖子搜索..."
+             placeholder="スレッド内検索..."
+             oninput="renderThreads()">
+    </div>
+
+    <!-- スレッド詳細表示エリア（クリック時に上部へ展開） -->
+    <article class="thread-detail" id="thread-detail">
+      <div class="detail-header">
+        <h2 class="detail-title" id="detail-title"></h2>
+        <button type="button" class="close-detail-btn" onclick="closeDetail()"
+                data-ja="× 閉じる" data-zh="× 关闭">× 閉じる</button>
+      </div>
+      <div class="post-op">
+        <div class="post-meta" id="detail-meta"></div>
+        <div class="post-body" id="detail-body"></div>
+        <div id="detail-link"></div>
+      </div>
+      <div class="replies-area">
+        <div style="font-size:12px; font-weight:bold; color:#475569; margin-bottom:8px;" id="reply-count-label"></div>
+        <div id="detail-replies"></div>
+        <div class="locked-reply-form"
+             data-ja="🔒 この掲示板はサービスを終了しているため、新しいコメントを書き込むことはできません。"
+             data-zh="🔒 本论坛已停止服务，无法发表新的评论回复。">
+          🔒 この掲示板はサービスを終了しているため、新しいコメントを書き込むことはできません。
+        </div>
+      </div>
+    </article>
+
+    <!-- スレッド一覧テーブル -->
+    <div class="thread-list-area">
+      <table class="thread-table">
+        <thead>
+          <tr>
+            <th style="width:42px;">No.</th>
+            <th style="width:110px;" data-ja="カテゴリ" data-zh="版块分类">カテゴリ</th>
+            <th data-ja="スレッドタイトル" data-zh="帖子标题">スレッドタイトル</th>
+            <th class="hide-mobile" style="width:135px;" data-ja="投稿者" data-zh="发帖人">投稿者</th>
+            <th class="hide-mobile" style="width:105px;" data-ja="投稿日" data-zh="发帖日期">投稿日</th>
+            <th style="width:52px;" data-ja="返信" data-zh="回复">返信</th>
+          </tr>
+        </thead>
+        <tbody id="thread-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="bbs-footer">
+    Copyright (C) 2000-2006 Saitama Machikado BBS Administration.
+  </footer>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+  const threads = [
+    {
+      no: 20,
+      cat: "life",
+      catLabel: "生活・相談",
+      catLabelZh: "生活・咨询",
+      title: "浦和駅西口周辺で夜遅くまでやってる小児科・救急病院ありますか？",
+      titleZh: "请问浦和站西口附近有营业到深夜的儿科或急诊医院吗？",
+      author: "桜木ママ",
+      authorZh: "樱木妈妈",
+      date: "2004/02/11",
+      body: "昨日から3歳の息子が急に熱を出してしまって、万が一夜中に上がったときのために駆け込める病院を探しています。さいたま市（旧浦和エリア）で夜間対応している小児科をご存知の方いたら教えてください！",
+      bodyZh: "3岁的儿子从昨天开始突然发烧，想提前找一家万一半夜烧起来能立刻赶过去的医院。有知道埼玉市（原浦和地区）夜间接诊儿科的朋友请告诉我一声！",
+      replies: [
+        {
+          author: "通りすがりの父",
+          authorZh: "路过的爸爸",
+          date: "2004/02/11 21:14",
+          text: "市の休日夜間急患診療所が22時までやってますよ。それ以降は消防の救急テレホンサービスに電話すれば当番病院を教えてくれます。",
+          textZh: "市立节假日夜间急诊诊疗所开到22点哦。超过这个时间的话，打消防局的急救咨询电话就能问到值班医院。"
+        },
+        {
+          author: "桜木ママ",
+          authorZh: "樱木妈妈",
+          date: "2004/02/11 22:03",
+          text: "ありがとうございます！電話番号メモしました。すごく助かります。",
+          textZh: "太感谢了！我把电话记下来了，真是帮了大忙。"
+        }
+      ]
+    },
+    {
+      no: 19,
+      cat: "free",
+      catLabel: "無料譲り合い",
+      catLabelZh: "免费转让",
+      title: "【無料でお譲りします】コンビのA型ベビーカー（紺色）",
+      titleZh: "【免费赠送】Combi康贝A型婴儿推车（藏青色）",
+      author: "与野の主婦",
+      authorZh: "与野的主妇",
+      date: "2003/11/19",
+      body: "子供が大きくなって使わなくなったため、必要な方に無料でお譲りします。タイヤに少し使用感はありますが、動作は問題なくシートも洗濯済みです。JR与野駅近くのコンビニ駐車場まで車で取りに来られる方限定でお願いします。",
+      bodyZh: "孩子长大了用不上了，免费送给有需要的家庭。轮胎有一点使用痕迹，但推行顺畅没问题，座垫也已经洗干净了。仅限能开车到JR与野站附近便利店停车场自提的朋友。",
+      replies: [
+        {
+          author: "来月出産予定",
+          authorZh: "下月预产期",
+          date: "2003/11/19 18:40",
+          text: "まだ残っていますでしょうか？ぜひお譲りいただきたいです！",
+          textZh: "请问还在吗？非常希望能受让！",
+        },
+        {
+          author: "与野の主婦",
+          authorZh: "与野的主妇",
+          date: "2003/11/20 09:12",
+          text: "一番早くご連絡いただいたので決定させていただきます。詳細はメールでやり取りしましょう。",
+          textZh: "您是第一个联系我的，那就定给您了。具体时间地点我们邮件联系吧。"
+        }
+      ]
+    },
+    {
+      no: 18,
+      cat: "event",
+      catLabel: "地元イベント",
+      catLabelZh: "本地活动",
+      title: "今週末の「大宮公園フリーマーケット」出店する人いる？",
+      titleZh: "这周末的“大宫公园跳蚤市场”有人去摆摊吗？",
+      author: "ケンジ＠大宮",
+      authorZh: "健二＠大宫",
+      date: "2003/10/04",
+      body: "日曜日に大宮公園の広場で開催されるフリマに初めて出店しようと思ってます。古着とか昔集めてたCDを並べる予定なんですが、朝何時くらいから搬入が始まるか分かる人いますか？",
+      bodyZh: "打算这周日第一次去大宫公园广场举办的跳蚤市场摆摊，准备摆些旧衣服和以前收藏的CD，有知道早上几点开始入场搬货的朋友吗？",
+      replies: [
+        {
+          author: "フリマ常連",
+          authorZh: "跳蚤市场常客",
+          date: "2003/10/04 15:22",
+          text: "朝7時半には搬入口に車の列ができますよ。雨天中止なので天気予報チェックしといた方がいいです。",
+          textZh: "早上7点半搬货入口就会排起车队啦。遇雨取消，记得提前看好天气预报。"
+        }
+      ]
+    },
+    {
+      no: 17,
+      cat: "life",
+      catLabel: "生活・相談",
+      catLabelZh: "生活・咨询",
+      title: "さいたま市合併してから郵便番号や住所表記って変わりました？",
+      titleZh: "埼玉市合并升格后，邮政编码和地址写法有变化吗？",
+      author: "引っ越し初心者",
+      authorZh: "搬家新手",
+      date: "2003/05/12",
+      body: "4月に政令指定都市になって「浦和区」とか「大宮区」がつくようになりましたけど、前の住所のままハガキ出してもちゃんと届きますかね？",
+      bodyZh: "4月升格政令指定都市后加上了“浦和区”“大宫区”之类的区名，如果明信片还按旧地址写能正常寄到吗？",
+      replies: [
+        {
+          author: "郵便局バイト経験者",
+          authorZh: "曾在邮局兼职的人",
+          date: "2003/05/12 20:05",
+          text: "しばらくは移行期間なので旧住所でも問題なく届きますよ。ただ年賀状とかは新しい区名を入れた方が無難です。",
+          textZh: "最近一段时间还是过渡期，写旧地址也能正常送到。不过寄贺年卡之类的话最好还是加上新区名比较稳妥。"
+        }
+      ]
+    },
+    {
+      no: 16,
+      cat: "urban",
+      catLabel: "都市伝説・噂",
+      catLabelZh: "都市传说・传闻",
+      title: "テレビ武州の深夜番組『クマのサキちゃん』って何か不気味じゃない？",
+      titleZh: "武州电视台深夜节目《小熊纱纪与梦幻之森》是不是有点诡异？",
+      author: "深夜族",
+      authorZh: "深夜党",
+      date: "2003/04/28",
+      body: "金曜の深夜1時半にチャンネル回してたら、着ぐるみのクマが子供と工作する番組やってたんだけど、なんでこんな深夜に子供番組？しかもクマの目がなんか笑ってなくてちょっと怖いんだが……。",
+      bodyZh: "周五深夜1点半换台时，看到一档穿人偶服的小熊陪小孩做手工的节目，可为什么要在这么晚的深夜播儿童节目？而且那只熊的眼睛总觉得没在笑，有点渗人……",
+      replies: [
+        {
+          author: "ローカルTV好き",
+          authorZh: "地方台爱好者",
+          date: "2003/04/29 01:12",
+          text: "あー、あれね。低予算の自主制作枠だから深夜に押し込まれてるらしいよ。手作り感はあるけど普通に工作番組だろ。",
+          textZh: "啊，你说那个啊。听说是低预算的自制栏目，所以才被塞到深夜档的。虽然很有手工粗糙感，但就是个普通的手工节目吧。"
+        },
+        {
+          author: "名無しさん",
+          authorZh: "无名氏",
+          date: "2003/04/29 02:30",
+          text: "でもあの番組、ホームページもちょっと昭和っぽくて独特な雰囲気あるよね。",
+          textZh: "不过那档节目的官网也挺有昭和老网页味道的，氛围很独特呢。"
+        },
+        {
+          author: "オカ板住民",
+          authorZh: "灵异版常驻民",
+          date: "2003/05/01 00:44",
+          text: "別のスレで見たんだけど、あの子供番組のホームページにあるクマの写真を5回連続でクリックすると、画面全体が変な感じになるらしいぞ。試した奴いる？",
+          textZh: "我在别的帖子里看到说，只要连续点击那个儿童节目官网上的小熊照片5次，整个画面就会变得很诡异。有人试过吗？"
+        },
+        {
+          author: "深夜族",
+          authorZh: "深夜党",
+          date: "2003/05/01 01:15",
+          text: "うわ、なにそれ怖すぎだろ……夜中に開くのやめとくわ。",
+          textZh: "哇，什么鬼也太吓人了吧……大晚上的我可不敢点开了。"
+        }
+      ]
+    },
+    {
+      no: 15,
+      cat: "free",
+      catLabel: "無料譲り合い",
+      catLabelZh: "免费转让",
+      title: "【タダで差し上げます】2ドア小型冷蔵庫（一人暮らし用）",
+      titleZh: "【白送】双门小型冰箱（适合独居）",
+      author: "埼大生＠卒業",
+      authorZh: "埼大学生＠毕业",
+      date: "2003/03/15",
+      body: "卒業で実家に帰るため、アパートで使っていた110Lの冷蔵庫を無料でお譲りします。25日までに南与野のアパート1階まで引き取りに来られる方、メッセージください。",
+      bodyZh: "毕业要回老家了，出租屋里用的110升小冰箱免费送人。25日前能来南与野公寓一楼自提的朋友请私信我。",
+      replies: [
+        {
+          author: "新入生B",
+          authorZh: "新生B",
+          date: "2003/03/15 23:10",
+          text: "4月から入学する者です！軽トラ借りて取りに行けます！",
+          textZh: "我是今年4月入学的新生！我可以借辆小货车去搬！"
+        }
+      ]
+    },
+    {
+      no: 14,
+      cat: "urban",
+      catLabel: "都市伝説・噂",
+      catLabelZh: "都市传说・传闻",
+      title: "亡くなったあの子にもう一度あってみたくないか？",
+      titleZh: "难道你不想再见那个已经逝去的孩子一面吗？",
+      author: "名無しの案内人",
+      authorZh: "无名引路人",
+      date: "2000/12/01",
+      body: "事故や病気で、大切な幼子を亡くして夜も眠れないお父さん、お母さんへ。\n世間では「死んだ人間は二度と戻らない」と言うけれど、それは本当の方法を知らないだけだ。\n\n私は古来より秘儀を受け継ぐ『縫魂教』の一員だ。我が教団に伝わる禁呪を使えば、失われた子供の魂を再び現世へ呼び戻し、もう一度その温かい手を握ることができる。\n\n本気で我が子を取り戻したいと願う者だけ、以下の扉を開くがいい。",
+      bodyZh: "致因事故或疾病失去心爱幼子、夜不能寐的父亲与母亲们：\n世人常说“人死不能复生”，那不过是因为他们不知道真正的方法罢了。\n\n我是传承自古秘仪的“缝魂教”一员。若施展我教流传的禁术，便能将逝去孩童的灵魂重新唤回现世，让你再次握住那双温暖的小手。\n\n唯有真心渴望挽回骨肉之人，方可推开下方这扇门扉。",
+      cultLink: {
+        url: "occult.html",
+        text: "http://houkon-kyou.com/norow.html （縫魂教公式ホームページ）",
+        textZh: "http://houkon-kyou.com/norow.html （缝魂教官方网站）"
+      },
+      replies: [
+        {
+          author: "通りすがり",
+          authorZh: "路人",
+          date: "2000/12/01 22:18",
+          text: "は？なんだこの気味の悪い書き込み。嘘に決まってんだろ。",
+          textZh: "哈？什么玩意儿怪渗人的，用脚趾头想也知道是骗人的吧。"
+        },
+        {
+          author: "浦和住民",
+          authorZh: "浦和居民",
+          date: "2000/12/01 23:04",
+          text: "遺族の弱みに漬け込むなよ！悪質な邪教は管理人に通報するからな。",
+          textZh: "别趁着遗属脆弱往伤口上撒盐！恶劣邪教我要向管理员举报了。"
+        },
+        {
+          author: "匿名の父",
+          authorZh: "匿名父亲",
+          date: "2000/12/02 01:47",
+          text: "……本当だ。俺はあの儀式で、確かにあの子と再会できた。",
+          textZh: "……是真的。我通过那个仪式，确确实实和那孩子重逢了。"
+        },
+        {
+          author: "名無しの母",
+          authorZh: "无名母亲",
+          date: "2000/12/03 03:12",
+          text: "毎日辛くてたまりません……話を聞くだけでもやってみたいです。",
+          textZh: "我每天痛苦得快撑不下去了……哪怕只是听听详情我也想试试。"
+        }
+      ]
+    },
+    {
+      no: 13,
+      cat: "life",
+      catLabel: "生活・相談",
+      catLabelZh: "生活・咨询",
+      title: "大宮駅東口で安くて美味しいラーメン屋教えてください",
+      titleZh: "求推荐大宫站东口附近便宜又好吃的拉面店",
+      author: "ラーメン巡り",
+      authorZh: "拉面巡礼",
+      date: "2002/11/08",
+      body: "仕事帰りに大宮駅で乗り換えることが多いのですが、駅東口から歩いて行ける範囲でおすすめのラーメン屋さんはありますか？こってり系でもあっさり系でも歓迎です。",
+      bodyZh: "下班经常在大宫站换乘，请问从车站东口步行可达的范围内有没有推荐的拉面店？浓厚系或清淡系都可以。",
+      replies: [
+        {
+          author: "大宮勤務",
+          authorZh: "大宫上班族",
+          date: "2002/11/08 21:45",
+          text: "南銀の奥にある昔ながらの中華そば屋が安くて旨いですよ。チャーハンも絶品。",
+          textZh: "南银商业街深处有家老式中华拉面馆便宜又好吃，炒饭也是一绝。"
+        },
+        {
+          author: "麺好き",
+          authorZh: "爱吃面",
+          date: "2002/11/09 12:10",
+          text: "東口なら駅から5分くらいの味噌ラーメン屋も冬場は最高です！",
+          textZh: "东口的话离车站步行5分钟左右那家味噌拉面店在冬天吃也超棒！"
+        }
+      ]
+    },
+    {
+      no: 12,
+      cat: "event",
+      catLabel: "地元イベント",
+      catLabelZh: "本地活动",
+      title: "浦和「秋の市民まつり」の鼓笛隊パレードは何時から？",
+      titleZh: "浦和“秋季市民祭”的鼓笛队游行几点开始？",
+      author: "地元おじさん",
+      authorZh: "本地大叔",
+      date: "2002/10/14",
+      body: "孫が小学校の鼓笛隊でパレードに出るのですが、配布されたプリントをなくしてしまいました。西口ロータリーを通過する時間帯を知っている方がいたら教えてください。",
+      bodyZh: "孙子要跟着小学鼓笛队参加游行，可我把学校发的通知单弄丢了。有知道队伍经过西口环岛时间段的朋友请告诉我一下。",
+      replies: [
+        {
+          author: "PTA役員",
+          authorZh: "家委会委员",
+          date: "2002/10/14 19:30",
+          text: "午前10時30分に市役所前を出発して、11時過ぎに西口ロータリー到着予定ですよ。",
+          textZh: "上午10点30分从市政府门前出发，预计11点多到达西口环岛哦。"
+        }
+      ]
+    },
+    {
+      no: 11,
+      cat: "free",
+      catLabel: "無料譲り合い",
+      catLabelZh: "免费转让",
+      title: "【無料】児童書・絵本まとめて20冊くらい引き取ってくれる方",
+      titleZh: "【免费】打包赠送约20本儿童读物和绘本，求一次性带走",
+      author: "本棚整理中",
+      authorZh: "正在整理书架",
+      date: "2002/09/02",
+      body: "子供が中学生になり絵本を読まなくなったため、ダンボール1箱分の絵本と児童書を無料でお譲りします。ぐりとぐらや図鑑など状態は悪くありません。近所の児童館か個人の方で欲しい方いますか？",
+      bodyZh: "孩子上初中不看绘本了，一整纸箱的绘本和儿童读物免费送人。《古利和古拉》还有百科图鉴等品相都挺好。附近儿童馆或个人有需要的吗？",
+      replies: [
+        {
+          author: "学童指導員",
+          authorZh: "课后托管班辅导员",
+          date: "2002/09/02 17:15",
+          text: "学童保育所で使わせていただきたいです！車で取りに伺えます。",
+          textZh: "我们课后托管所非常希望能收下给孩子们看！我可以开车去取。"
+        }
+      ]
+    },
+    {
+      no: 10,
+      cat: "urban",
+      catLabel: "都市伝説・噂",
+      catLabelZh: "都市传说・传闻",
+      title: "県北部の旧道にある廃トンネル、深夜に行くとラジオにノイズが入るらしい",
+      titleZh: "听说县北部旧公路上的废弃隧道，深夜去收音机会串进杂音",
+      author: "オカルト研究会",
+      authorZh: "神秘学研究会",
+      date: "2002/08/13",
+      body: "お盆休みに友達と肝試しに行こうと思ってるんですが、秩父方面へ抜ける旧道の廃トンネルって今でも車で行けますか？前に地元のテレビ番組でもロケやってたって聞いたんですが。",
+      bodyZh: "盂兰盆节放假打算和朋友去试胆，通往秩父方向的旧公路废弃隧道现在还能开车过去吗？听说以前本地电视节目还去那儿取过景。",
+      replies: [
+        {
+          author: "地元民",
+          authorZh: "本地居民",
+          date: "2002/08/13 22:50",
+          text: "落石の危険があるから今はバリケードで封鎖されてるよ。不法侵入になるからやめとけ。",
+          textZh: "有落石危险，现在已经被路障封死了。硬闯算非法侵入，劝你别去。"
+        }
+      ]
+    },
+    {
+      no: 9,
+      cat: "life",
+      catLabel: "生活・相談",
+      catLabelZh: "生活・咨询",
+      title: "粗大ごみの出し方について（古いテレビとブラウン管モニター）",
+      titleZh: "关于大件垃圾的投放方式（旧电视机和CRT显像管显示器）",
+      author: "さくら草",
+      authorZh: "樱草",
+      date: "2002/06/21",
+      body: "家電リサイクル法が始まってから、古い14インチのテレビって市の粗大ごみシールでは出せなくなったんですよね？どこに引き取りを頼むのが一番安いですか？",
+      bodyZh: "家电回收法实施后，老式14寸电视机是不是不能贴市里的大件垃圾处理券扔了？找哪里回收最便宜呢？",
+      replies: [
+        {
+          author: "家電量販店店員",
+          authorZh: "家电卖场店员",
+          date: "2002/06/21 20:40",
+          text: "郵便局でリサイクル券を買って、指定引取場所に直接持ち込むのが収集運搬料がかからないので一番安いですよ。",
+          textZh: "去邮局买好家电回收券，然后自己直接送到指定回收点，这样能省掉上门搬运费，是最便宜的。"
+        }
+      ]
+    },
+    {
+      no: 8,
+      cat: "event",
+      catLabel: "地元イベント",
+      catLabelZh: "本地活动",
+      title: "戸田橋花火大会の穴場スポット情報交換スレ",
+      titleZh: "户田桥烟花大会冷门好位置情报交流贴",
+      author: "夏男",
+      authorZh: "夏男",
+      date: "2002/07/29",
+      body: "来週の花火大会、駅周辺は毎年すごい人混みで身動き取れなくなるので、少し離れた河川敷でゆったり見られる場所を探してます。おすすめありますか？",
+      bodyZh: "下周的烟花大会，车站周边每年都挤得水泄不通，想找个稍微远一点、能舒舒服服看烟花的河滩位置，大家有推荐吗？",
+      replies: [
+        {
+          author: "荒川ランナー",
+          authorZh: "荒川跑者",
+          date: "2002/07/30 08:15",
+          text: "少し上流側の土手まで歩くとシート広げる余裕ありますよ。虫除けスプレーは必須です。",
+          textZh: "往上游方向再走一段堤坝，就有足够地方铺野餐垫啦，不过防蚊喷雾必带。"
+        }
+      ]
+    },
+    {
+      no: 7,
+      cat: "free",
+      catLabel: "無料譲り合い",
+      catLabelZh: "免费转让",
+      title: "【無料譲渡】学習机と回転イスのセット（引き取り限定）",
+      titleZh: "【免费转让】学习桌与旋转椅套装（仅限自提）",
+      author: "桜木町3丁目",
+      authorZh: "樱木町3丁目",
+      date: "2002/04/05",
+      body: "木製の学習机とイスのセットを無料でお譲りします。天板に少し鉛筆の跡がありますが、引き出しもスムーズでまだまだ使えます。軽トラなどで自宅前まで取りに来られる方にお願いします。",
+      bodyZh: "木制学习桌椅一套免费送人。桌面有一点铅笔印，但抽屉推拉很顺滑，完全还能继续用。请能开小货车等来我家门前自提的朋友联系。",
+      replies: [
+        {
+          author: "新一年生の母",
+          authorZh: "一年级新生的母亲",
+          date: "2002/04/05 16:20",
+          text: "ちょうど机を探していました！日曜日に主人と軽バンで伺えます。",
+          textZh: "正好在给孩子找学习桌！周日我和先生可以开面包车过去取。"
+        }
+      ]
+    },
+    {
+      no: 6,
+      cat: "life",
+      catLabel: "生活・相談",
+      catLabelZh: "生活・咨询",
+      title: "梅雨時の部屋干し臭対策、みんなどうしてる？",
+      titleZh: "梅雨季室内晾衣的霉味对策，大家都是怎么解决的？",
+      author: "洗濯マスター",
+      authorZh: "洗衣达人",
+      date: "2002/06/11",
+      body: "この時期になると洗濯物が乾かなくて生乾きの匂いが気になります。扇風機を当てる以外に効果的な方法があれば教えてください！",
+      bodyZh: "一到这个季节洗完的衣服总晾不干，一股闷潮味让人头疼。除了用电风扇吹之外还有什么有效方法请教教我！",
+      replies: [
+        {
+          author: "主婦歴10年",
+          authorZh: "十年主妇经验",
+          date: "2002/06/11 14:55",
+          text: "お風呂の残り湯を使わないことと、洗濯槽クリーナーで一度カビ取りすると劇的に変わりますよ。",
+          textZh: "不要用洗澡剩下的水洗衣服，再买洗衣机槽清洁剂彻底除一次霉，效果立竿见影哦。"
+        }
+      ]
+    },
+    {
+      no: 5,
+      cat: "event",
+      catLabel: "地元イベント",
+      catLabelZh: "本地活动",
+      title: "埼玉スタジアム2002の周辺道路、試合日の渋滞ってどれくらい？",
+      titleZh: "埼玉2002体育场周边道路，比赛日堵车有多严重？",
+      author: "レッズサポ",
+      authorZh: "红钻球迷",
+      date: "2002/05/19",
+      body: "今度初めて車で行こうと思うのですが、キックオフ何時間前くらいから周辺の国道が混み始めますか？",
+      bodyZh: "下次打算第一次开车去看球，请问开球前大概几个小时周边国道就开始堵了？",
+      replies: [
+        {
+          author: "美園住民",
+          authorZh: "美园居民",
+          date: "2002/05/19 19:02",
+          text: "3時間前にはもう動かないと思っていいです。素直に高速鉄道使った方がストレスないですよ。",
+          textZh: "开赛前3小时基本就堵得水泄不通了。老老实实坐地铁过去最省心。"
+        }
+      ]
+    },
+    {
+      no: 4,
+      cat: "urban",
+      catLabel: "都市伝説・噂",
+      catLabelZh: "都市传说・传闻",
+      title: "夜中に別所沼公園の周りをジョギングしてると視線を感じる話",
+      titleZh: "半夜绕着别所沼公园慢跑时总感觉有视线盯着自己",
+      author: "夜ランナー",
+      authorZh: "夜跑者",
+      date: "2001/11/24",
+      body: "23時過ぎに沼の周りを走ってると、ベンチの暗がりに誰か座ってる気配がして振り返っても誰もいないことが2回あった。ただの街灯の影かな……。",
+      bodyZh: "23点多绕着池塘跑步时，总觉得长椅暗处好像坐着个人，回头看却空无一人，已经遇到两次了。难道只是路灯的影子吗……",
+      replies: [
+        {
+          author: "釣好き",
+          authorZh: "钓鱼佬",
+          date: "2001/11/25 07:30",
+          text: "夜釣りしてるおっちゃんか野良猫じゃないの？あそこ木が多いから影が人に見えるんだよね。",
+          textZh: "是不是夜钓的大叔或者流浪猫啊？那儿树多，影子很容易看成人影。"
+        }
+      ]
+    },
+    {
+      no: 3,
+      cat: "free",
+      catLabel: "無料譲り合い",
+      catLabelZh: "免费转让",
+      title: "【無料】余ったプランターと園芸用の土（未開封2袋）",
+      titleZh: "【免费】多余的花盆和园艺营养土（未开封2袋）",
+      author: "ベランダ菜園",
+      authorZh: "阳台菜园",
+      date: "2001/09/18",
+      body: "買いすぎてしまった培養土20L×2袋とプラスチックのプランター3個を無料でお譲りします。重たいので車でお越しください。",
+      bodyZh: "买多了的20升装营养土2袋外加3个塑料长花盆免费送出。东西比较沉，请开车来取。",
+      replies: [
+        {
+          author: "ガーデニング好き",
+          authorZh: "园艺爱好者",
+          date: "2001/09/18 20:11",
+          text: "秋植えの球根用にぜひいただきたいです！",
+          textZh: "正好秋天要种球根花卉，非常想要！"
+        }
+      ]
+    },
+    {
+      no: 2,
+      cat: "event",
+      catLabel: "地元イベント",
+      catLabelZh: "本地活动",
+      title: "商店街の「春休み子ども工作教室」参加した親子さんいますか？",
+      titleZh: "有参加过商业街“春假儿童手工教室”的家长孩子吗？",
+      author: "工作好きパパ",
+      authorZh: "喜欢手工的爸爸",
+      date: "2001/03/25",
+      body: "来週開催される商店街の工作教室に小学生の娘を連れて行こうと思います。持ち物はハサミとノリだけで大丈夫でしょうか？",
+      bodyZh: "打算下周带读小学的女儿去参加商业街举办的手工教室，随身只带剪刀和胶水就可以吗？",
+      replies: [
+        {
+          author: "商店街スタッフ",
+          authorZh: "商业街工作人员",
+          date: "2001/03/25 18:10",
+          text: "はい、材料の牛乳パックや折り紙はこちらで用意していますので手ぶらでも大丈夫ですよ！",
+          textZh: "是的，牛奶盒、折纸等材料我们这边都准备好了，空手过来也没问题哦！"
+        }
+      ]
+    },
+    {
+      no: 1,
+      cat: "life",
+      catLabel: "生活・相談",
+      catLabelZh: "生活・咨询",
+      title: "「さいたま街角BBS」開設のご挨拶＆自己紹介スレ",
+      titleZh: "“埼玉街头BBS”开版致辞＆自我介绍专贴",
+      author: "管理人",
+      authorZh: "管理员",
+      date: "2000/05/01",
+      body: "埼玉県央エリアの住民同士が気軽に情報交換できる地域掲示板を開設しました！美味しいお店の情報、不用品の譲り合い、地域のイベント告知など、マナーを守って楽しくご利用ください。",
+      bodyZh: "方便埼玉县中部居民互相轻松交流信息的本地论坛正式开通啦！美食探店、闲置物品转让、社区活动公告等都可以发在这里，请大家遵守版规愉快交流。",
+      replies: [
+        {
+          author: "浦和っ子",
+          authorZh: "地道浦和人",
+          date: "2000/05/01 12:34",
+          text: "開設おめでとうございます！地元の掲示板を探していたので嬉しいです。",
+          textZh: "恭喜开版！一直想找个本地论坛，太开心了。"
+        },
+        {
+          author: "大宮住民",
+          authorZh: "大宫居民",
+          date: "2000/05/02 09:15",
+          text: "ブックマークしました。よろしくお願いします〜！",
+          textZh: "已经加入书签啦，今后请多关照～！"
+        }
+      ]
+    }
+  ];
+
+  let currentCat = "all";
+  let activeThread = null;
+
+  function getLang() {
+    return window.ArgI18n ? window.ArgI18n.getLang() : "ja";
+  }
+
+  function normalizeText(str) {
+    return String(str || "")
+      .replace(/[！-～]/g, function(s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      })
+      .replace(/ /g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  // ログイン認証（ID: saki / Pass: 20001104）
+  function handleLogin() {
+    const lang = getLang();
+    const idVal = normalizeText(document.getElementById('login-id').value);
+    const passVal = normalizeText(document.getElementById('login-pass').value).replace(/[^0-9]/g, "");
+    const errorEl = document.getElementById('login-error');
+
+    if (idVal === "saki" && passVal === "20001104") {
+      errorEl.textContent = "";
+      document.getElementById('login-gate').style.display = "none";
+      document.getElementById('bbs-main').classList.add('authenticated');
+      renderThreads();
+    } else {
+      errorEl.textContent = lang === "zh"
+        ? "账号ID或密码不匹配。"
+        : "アカウントIDまたはパスワードが一致しません。";
+    }
+  }
+
+  function setCategory(cat, btnEl) {
+    currentCat = cat;
+    const tabs = document.querySelectorAll('.cat-tab');
+    for (let i = 0; i < tabs.length; i++) {
+      tabs[i].classList.remove('active');
+    }
+    if (btnEl) btnEl.classList.add('active');
+    closeDetail();
+    renderThreads();
+  }
+
+  function renderThreads() {
+    const lang = getLang();
+    const tbody = document.getElementById('thread-tbody');
+    const keyword = normalizeText(document.getElementById('thread-search').value);
+
+    const filtered = threads.filter(function(t) {
+      if (currentCat !== "all" && t.cat !== currentCat) return false;
+      if (keyword) {
+        const pool = normalizeText(
+          t.title + " " + (t.titleZh || "") + " " +
+          t.body + " " + (t.bodyZh || "") + " " +
+          t.author + " " + (t.authorZh || "") + " " +
+          t.replies.map(r => r.text + " " + (r.textZh || "") + " " + r.author + " " + (r.authorZh || "")).join(" ")
+        );
+        if (pool.indexOf(keyword) === -1) return false;
+      }
+      return true;
+    });
+
+    tbody.innerHTML = "";
+    if (filtered.length === 0) {
+      const emptyText = lang === "zh" ? "未找到符合条件的帖子。" : "該当するスレッドは見つかりませんでした。";
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">' + emptyText + '</td></tr>';
+      return;
+    }
+
+    filtered.forEach(function(t) {
+      const catText = lang === "zh" ? (t.catLabelZh || t.catLabel) : t.catLabel;
+      const titleText = lang === "zh" ? (t.titleZh || t.title) : t.title;
+      const authorText = lang === "zh" ? (t.authorZh || t.author) : t.author;
+
+      const tr = document.createElement('tr');
+      tr.className = 'thread-row';
+      tr.innerHTML =
+        '<td style="text-align:center; color:#64748b;">' + t.no + '</td>' +
+        '<td><span class="cat-badge cat-' + t.cat + '">' + catText + '</span></td>' +
+        '<td><span class="thread-title-link">' + titleText + '</span></td>' +
+        '<td class="hide-mobile">' + authorText + '</td>' +
+        '<td class="hide-mobile" style="font-size:12px; color:#64748b;">' + t.date + '</td>' +
+        '<td style="text-align:center;">' + t.replies.length + '</td>';
+
+      tr.onclick = function() {
+        openThread(t);
+      };
+      tbody.appendChild(tr);
+    });
+  }
+
+  function openThread(t) {
+    activeThread = t;
+    const lang = getLang();
+    const detail = document.getElementById('thread-detail');
+
+    const titleText = lang === "zh" ? (t.titleZh || t.title) : t.title;
+    const authorText = lang === "zh" ? (t.authorZh || t.author) : t.author;
+    const catText = lang === "zh" ? (t.catLabelZh || t.catLabel) : t.catLabel;
+    const bodyText = lang === "zh" ? (t.bodyZh || t.body) : t.body;
+
+    document.getElementById('detail-title').textContent = "No." + t.no + " " + titleText;
+    document.getElementById('detail-meta').innerHTML = lang === "zh"
+      ? '发帖人：<span class="post-author">' + authorText + '</span> ／ 发帖日期：' + t.date + ' ／ 分类：' + catText
+      : '投稿者：<span class="post-author">' + authorText + '</span> ／ 投稿日時：' + t.date + ' ／ カテゴリ：' + catText;
+
+    document.getElementById('detail-body').innerHTML = bodyText.replace(/\n/g, '<br>');
+
+    const linkBox = document.getElementById('detail-link');
+    linkBox.innerHTML = "";
+    if (t.cultLink) {
+      const linkHeading = lang === "zh" ? "▼ 外部链接" : "▼ 外部リンク";
+      const linkText = lang === "zh" ? (t.cultLink.textZh || t.cultLink.text) : t.cultLink.text;
+      linkBox.innerHTML =
+        '<div class="cult-link-box">' +
+          '<div style="font-size:11px; color:#7f1d1d; margin-bottom:3px;">' + linkHeading + '</div>' +
+          '<a href="' + t.cultLink.url + '" target="_blank" rel="noopener noreferrer">' + linkText + '</a>' +
+        '</div>';
+    }
+
+    document.getElementById('reply-count-label').textContent = lang === "zh"
+      ? "■ 评论回复列表（共 " + t.replies.length + " 条）"
+      : "■ コメント一覧（" + t.replies.length + "件）";
+
+    const repliesEl = document.getElementById('detail-replies');
+    repliesEl.innerHTML = "";
+
+    t.replies.forEach(function(r, idx) {
+      const rAuthor = lang === "zh" ? (r.authorZh || r.author) : r.author;
+      const rText = lang === "zh" ? (r.textZh || r.text) : r.text;
+      const div = document.createElement('div');
+      div.className = 'reply-item';
+      div.innerHTML =
+        '<div class="reply-meta">' + (idx + 1) + '：<strong>' + rAuthor + '</strong>（' + r.date + '）</div>' +
+        '<div class="reply-body">' + rText + '</div>';
+      repliesEl.appendChild(div);
+    });
+
+    detail.classList.add('active');
+    detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function closeDetail() {
+    activeThread = null;
+    document.getElementById('thread-detail').classList.remove('active');
+  }
+
+  if (window.ArgI18n) {
+    window.ArgI18n.onLangChange(function() {
+      const errEl = document.getElementById('login-error');
+      if (errEl && errEl.textContent) {
+        errEl.textContent = getLang() === "zh"
+          ? "账号ID或密码不匹配。"
+          : "アカウントIDまたはパスワードが一致しません。";
+      }
+      if (document.getElementById('bbs-main').classList.contains('authenticated')) {
+        renderThreads();
+        if (activeThread) {
+          openThread(activeThread);
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
