@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title data-ja="行方不明児童 公開捜索データベース - 全国児童捜索支援ネットワーク"
+         data-zh="失踪儿童公开搜寻数据库 - 全国儿童搜寻支援网络">
+    行方不明児童 公開捜索データベース - 全国児童捜索支援ネットワーク
+  </title>
+  <style>
+    body {
+      background-color: #eef1f5;
+      color: #222222;
+      font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "MS PGothic", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+
+    /* ヘッダー（公的機関・NPO風の落ち着いたデザイン） */
+    .site-header {
+      background-color: #1b365d;
+      color: #ffffff;
+      border-bottom: 4px solid #3b6998;
+      padding: 16px 130px 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .org-name {
+      font-size: 12px;
+      color: #b8cde0;
+      margin-bottom: 4px;
+    }
+
+    .site-title {
+      font-size: 21px;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 20px auto;
+      background-color: #ffffff;
+      border: 1px solid #cfd8e3;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .notice-box {
+      background-color: #f7f9fc;
+      border-left: 4px solid #1b365d;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #444444;
+      margin-bottom: 18px;
+    }
+
+    /* 検索・絞り込みエリア */
+    .search-panel {
+      background-color: #f0f4f8;
+      border: 1px solid #d0dbe5;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-panel label {
+      font-weight: bold;
+      font-size: 13px;
+      color: #1b365d;
+    }
+
+    .search-input {
+      padding: 6px 10px;
+      border: 1px solid #aab8c7;
+      font-size: 13px;
+      width: 240px;
+    }
+
+    .filter-select {
+      padding: 6px 8px;
+      border: 1px solid #aab8c7;
+      font-size: 13px;
+      background-color: #ffffff;
+    }
+
+    .reset-btn {
+      padding: 6px 12px;
+      background-color: #ffffff;
+      border: 1px solid #8899aa;
+      color: #333333;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .reset-btn:hover {
+      background-color: #e6ecf2;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .result-count {
+      font-size: 13px;
+      color: #555555;
+    }
+
+    /* 一覧テーブル */
+    .case-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .case-table th {
+      background-color: #2c4c77;
+      color: #ffffff;
+      font-weight: bold;
+      padding: 8px 10px;
+      text-align: left;
+      border: 1px solid #2c4c77;
+    }
+
+    .case-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #dce3ec;
+      border-left: 1px solid #eef1f5;
+      border-right: 1px solid #eef1f5;
+    }
+
+    .case-row {
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .case-row:hover {
+      background-color: #eef5fc;
+    }
+
+    .name-link {
+      color: #0b4f9f;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    .status-badge {
+      display: inline-block;
+      background-color: #fff0f0;
+      color: #b30000;
+      border: 1px solid #e0a8a8;
+      font-size: 11px;
+      padding: 1px 6px;
+      font-weight: bold;
+    }
+
+    /* ページネーション */
+    .pagination {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      padding: 6px 12px;
+      border: 1px solid #aab8c7;
+      background-color: #ffffff;
+      color: #1b365d;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background-color: #e6ecf2;
+    }
+
+    .page-btn.active {
+      background-color: #1b365d;
+      color: #ffffff;
+      border-color: #1b365d;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 詳細表示モーダル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(15, 25, 40, 0.65);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-window {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 580px;
+      border: 2px solid #1b365d;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background-color: #1b365d;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .close-btn {
+      background-color: #ffffff;
+      color: #1b365d;
+      border: none;
+      padding: 4px 10px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .close-btn:hover {
+      background-color: #dce6f2;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .detail-table th {
+      width: 135px;
+      background-color: #f2f5f9;
+      color: #1b365d;
+      text-align: left;
+      padding: 9px 10px;
+      border: 1px solid #cfd8e3;
+      vertical-align: top;
+    }
+
+    .detail-table td {
+      padding: 9px 10px;
+      border: 1px solid #cfd8e3;
+      background-color: #ffffff;
+    }
+
+    .site-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #666666;
+      padding: 20px 10px 30px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="org-name"
+         data-ja="特定非営利活動法人 全国児童捜索支援ネットワーク（アーカイブ照会システム）"
+         data-zh="特定非营利活动法人 全国儿童搜寻支援网络（档案查询系统）">
+      特定非営利活動法人 全国児童捜索支援ネットワーク（アーカイブ照会システム）
+    </div>
+    <h1 class="site-title"
+        data-ja="行方不明児童 公開情報データベース"
+        data-zh="失踪儿童 公开信息数据库">
+      行方不明児童 公開情報データベース
+    </h1>
+  </div>
+</header>
+
+<main class="container">
+  <div class="notice-box" data-lang="ja">
+    本データベースは、ご家族の同意のもと公開された未解決の行方不明児童情報を掲載しています（全60件収録）。<br>
+    上部の<strong>キーワード検索</strong>で氏名・生年月日・特徴から絞り込めるほか、各行の<strong>氏名をクリック</strong>すると詳細記録が表示されます。
+  </div>
+  <div class="notice-box" data-lang="zh">
+    本数据库登载了经家属同意公开的未破获失踪儿童信息（共收录60条）。<br>
+    除了可通过上方的<strong>关键词搜索</strong>按姓名、出生日期或体貌特征筛选外，点击每行的<strong>姓名</strong>还可查看详细档案。
+  </div>
+
+  <!-- 検索・フィルター -->
+  <div class="search-panel">
+    <label for="search-keyword" data-ja="キーワード検索：" data-zh="关键词搜索：">キーワード検索：</label>
+    <input type="text" id="search-keyword" class="search-input"
+           data-placeholder-ja="氏名・ふりがな・特徴など"
+           data-placeholder-zh="姓名・罗马字・特征等"
+           placeholder="氏名・ふりがな・特徴など">
+
+    <label for="filter-blood" data-ja="血液型：" data-zh="血型：">血液型：</label>
+    <select id="filter-blood" class="filter-select">
+      <option value="" data-ja="すべて" data-zh="全部">すべて</option>
+      <option value="A型" data-ja="A型" data-zh="A型">A型</option>
+      <option value="B型" data-ja="B型" data-zh="B型">B型</option>
+      <option value="O型" data-ja="O型" data-zh="O型">O型</option>
+      <option value="AB型" data-ja="AB型" data-zh="AB型">AB型</option>
+    </select>
+
+    <button type="button" class="reset-btn" id="reset-btn" data-ja="条件クリア" data-zh="清除筛选">条件クリア</button>
+  </div>
+
+  <div class="status-bar">
+    <div class="result-count" id="result-count">全 60 件中 1 〜 20 件目を表示（1 / 3 ページ）</div>
+  </div>
+
+  <!-- 失踪者一覧テーブル -->
+  <table class="case-table">
+    <thead>
+      <tr>
+        <th style="width:95px;" data-ja="管理番号" data-zh="档案编号">管理番号</th>
+        <th style="width:165px;" data-ja="氏名（ふりがな）" data-zh="姓名（罗马字）">氏名（ふりがな）</th>
+        <th style="width:85px;" data-ja="失踪時年齢" data-zh="失踪时年龄">失踪時年齢</th>
+        <th style="width:115px;" data-ja="失踪日" data-zh="失踪日期">失踪日</th>
+        <th data-ja="最終目撃エリア" data-zh="最后目击区域">最終目撃エリア</th>
+        <th style="width:75px;" data-ja="状況" data-zh="状态">状況</th>
+      </tr>
+    </thead>
+    <tbody id="case-tbody">
+      <!-- JavaScriptで自動生成 -->
+    </tbody>
+  </table>
+
+  <!-- ページネーション -->
+  <div class="pagination" id="pagination"></div>
+</main>
+
+<!-- 詳細モーダル -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal-window">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-case-id">情報公開票</span>
+      <button type="button" class="close-btn" id="modal-close" data-ja="✕ 閉じる" data-zh="✕ 关闭">✕ 閉じる</button>
+    </div>
+    <div class="modal-body">
+      <table class="detail-table">
+        <tr>
+          <th data-ja="氏名（ふりがな）" data-zh="姓名（罗马字）">氏名（ふりがな）</th>
+          <td id="detail-name" style="font-weight:bold; font-size:15px;"></td>
+        </tr>
+        <tr>
+          <th data-ja="生年月日（誕生日）" data-zh="出生日期（生日）">生年月日（誕生日）</th>
+          <td id="detail-birthday"></td>
+        </tr>
+        <tr>
+          <th data-ja="血液型" data-zh="血型">血液型</th>
+          <td id="detail-blood"></td>
+        </tr>
+        <tr>
+          <th data-ja="失踪した日" data-zh="失踪日期">失踪した日</th>
+          <td id="detail-date" style="color:#b30000; font-weight:bold;"></td>
+        </tr>
+        <tr>
+          <th data-ja="顔・身体的特徴" data-zh="外貌与体貌特征">顔・身体的特徴</th>
+          <td id="detail-face"></td>
+        </tr>
+        <tr>
+          <th data-ja="失踪時の服装" data-zh="失踪时衣着">失踪時の服装</th>
+          <td id="detail-clothes"></td>
+        </tr>
+        <tr>
+          <th data-ja="最終目撃状況" data-zh="最后目击情况">最終目撃状況</th>
+          <td id="detail-note" style="font-size:12px; color:#444444;"></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer"
+        data-ja="Copyright (C) 2000-2026 全国児童捜索支援ネットワーク All Rights Reserved."
+        data-zh="Copyright (C) 2000-2026 全国儿童搜寻支援网络 All Rights Reserved.">
+  Copyright (C) 2000-2026 全国児童捜索支援ネットワーク All Rights Reserved.
+</footer>
+
+<script src="i18n.js"></script>
+<script>
+  // 失踪児童データ（全60件：3ページ分 / 重要5名は1・2・3ページの各所に分散配置）
+  const missingChildren = [
+    // ==================== 【1ページ目：1〜20件】 ====================
+    {
+      id: "MP-1998-019",
+      name: "阿部 陽介",
+      nameZh: "阿部 阳介",
+      kana: "あべ ようすけ",
+      romaji: "Abe Yousuke",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1990年4月11日",
+      blood: "O型（Rh+）",
+      disappearedDate: "1998年6月14日",
+      area: "宮城県仙台市",
+      areaZh: "宫城县仙台市",
+      face: "スポーツ刈り、日焼けした肌、左頬に小さな擦り傷。身長125cm。",
+      faceZh: "平头，皮肤晒得黝黑，左脸颊有一道小擦伤。身高125cm。",
+      clothes: "黄色の半袖Tシャツ、紺色の半ズボン、白い運動靴。",
+      clothesZh: "黄色短袖T恤、藏青色短裤、白色运动鞋。",
+      note: "公民館の卓球教室へ行くと言って自転車で自宅を出たまま戻らず。",
+      noteZh: "说要去公民馆的乒乓球教室，骑自行车离家后未归。"
+    },
+    {
+      id: "MP-1998-084",
+      name: "川口 奈緒",
+      nameZh: "川口 奈绪",
+      kana: "かわぐち なお",
+      romaji: "Kawaguchi Nao",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1992年1月25日",
+      blood: "A型（Rh+）",
+      disappearedDate: "1998年11月3日",
+      area: "静岡県浜松市",
+      areaZh: "静冈县滨松市",
+      face: "肩までの黒髪、丸顔、前髪を真ん中で分けている。身長113cm。",
+      faceZh: "齐肩黑发，圆脸，刘海中分。身高113cm。",
+      clothes: "赤いフード付きパーカー、チェック柄のスカート、黒の靴。",
+      clothesZh: "红色连帽卫衣、格子裙、黑色鞋子。",
+      note: "商店街の秋祭り会場で両親とはぐれた後、行方不明。",
+      noteZh: "在商业街秋祭会场与父母走散后失踪。"
+    },
+    {
+      id: "MP-1999-012",
+      name: "佐野 健一",
+      nameZh: "佐野 健一",
+      kana: "さの けんいち",
+      romaji: "Sano Kenichi",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1989年8月3日",
+      blood: "B型（Rh+）",
+      disappearedDate: "1999年2月20日",
+      area: "愛知県豊田市",
+      areaZh: "爱知县丰田市",
+      face: "やや細面、一重まぶた、右腕に小さな火傷跡。身長131cm。",
+      faceZh: "脸型偏瘦，单眼皮，右臂有处小烫伤疤痕。身高131cm。",
+      clothes: "緑色のジャンパー、グレーのズボン、青いスニーカー。",
+      clothesZh: "绿色夹克、灰色长裤、蓝色运动鞋。",
+      note: "友人宅でゲームをして夕方5時頃に帰宅途についた後、消息不明。",
+      noteZh: "在朋友家玩游戏至傍晚5点左右动身回家，此后下落不明。"
+    },
+    {
+      id: "MP-1999-042",
+      name: "西村 拓真",
+      nameZh: "西村 拓真",
+      kana: "にしむら たくま",
+      romaji: "Nishimura Takuma",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1992年9月2日",
+      blood: "O型（Rh+）",
+      disappearedDate: "1999年4月18日",
+      area: "千葉県船橋市",
+      areaZh: "千叶县船桥市",
+      face: "短髪の黒髪、やや日焼けした肌、右耳の後ろに小さな傷跡。身長114cm。",
+      faceZh: "黑色短发，肤色微黑，右耳后有一道小疤痕。身高114cm。",
+      clothes: "紺色の長袖トレーナー、ベージュの半ズボン、白い運動靴。",
+      clothesZh: "藏青色长袖卫衣、米色短裤、白色运动鞋。",
+      note: "自宅近くの児童公園へ遊びに出かけたまま帰宅せず。",
+      noteZh: "出门去自家附近的儿童公园玩耍后未归。"
+    },
+    {
+      id: "MP-1999-105",
+      name: "吉川 彩香",
+      nameZh: "吉川 彩香",
+      kana: "よしかわ あやか",
+      romaji: "Yoshikawa Ayaka",
+      age: "10歳",
+      ageZh: "10岁",
+      birthday: "1989年5月16日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "1999年9月11日",
+      area: "兵庫県西宮市",
+      areaZh: "兵库县西宫市",
+      face: "長い黒髪を三つ編みにしている、色白、左利き。身長139cm。",
+      faceZh: "黑色长发编成麻花辫，皮肤白皙，左撇子。身高139cm。",
+      clothes: "白のブラウス、デニムのジャンパースカート、茶色のローファー。",
+      clothesZh: "白色衬衫、牛仔背带裙、棕色乐福鞋。",
+      note: "ピアノ教室の帰り道、駅前の横断歩道付近で目撃されたのが最後。",
+      noteZh: "从钢琴教室回家的路上，在车站前人行横道附近被人目击，此后失联。"
+    },
+    {
+      id: "MP-2000-027",
+      name: "杉本 大輔",
+      nameZh: "杉本 大辅",
+      kana: "すぎもと だいすけ",
+      romaji: "Sugimoto Daisuke",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1993年3月9日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2000年4月2日",
+      area: "新潟県長岡市",
+      areaZh: "新潟县长冈市",
+      face: "丸い輪郭、濃い眉、上の前歯が一本生え変わり中。身長120cm。",
+      faceZh: "圆脸轮廓，浓眉，上门牙正处于换牙期。身高120cm。",
+      clothes: "青いウィンドブレーカー、黒のジャージ、黄色の長靴。",
+      clothesZh: "蓝色防风外套、黑色运动裤、黄色雨靴。",
+      note: "祖父の畑の近くで遊んでいたところ、目を離した隙に姿が消える。",
+      noteZh: "在祖父田地附近玩耍时，大人一不留神便不见了踪影。"
+    },
+    {
+      id: "MP-2000-118",
+      name: "森田 沙耶",
+      nameZh: "森田 沙耶",
+      kana: "もりた さや",
+      romaji: "Morita Saya",
+      age: "10歳",
+      ageZh: "10岁",
+      birthday: "1990年2月14日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2000年7月29日",
+      area: "神奈川県相模原市",
+      areaZh: "神奈川县相模原市",
+      face: "肩下まであるストレートヘア、細面、左利き。身長138cm。",
+      faceZh: "过肩直发，瓜子脸，左撇子。身高138cm。",
+      clothes: "水色の半袖Tシャツ、デニムのキュロットスカート、黄色いショルダーバッグ。",
+      clothesZh: "浅蓝色短袖T恤、牛仔裤裙、黄色斜挎包。",
+      note: "夏祭りの会場付近で友人と別れた後、消息を絶つ。",
+      noteZh: "在夏日祭会场附近与朋友分别后音讯全无。"
+    },
+    {
+      id: "MP-2000-163",
+      name: "大塚 翔太",
+      nameZh: "大冢 翔太",
+      kana: "おおつか しょうた",
+      romaji: "Ootsuka Shouta",
+      age: "5歳",
+      ageZh: "5岁",
+      birthday: "1995年6月21日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2000年10月15日",
+      area: "福岡県久留米市",
+      areaZh: "福冈县久留米市",
+      face: "ふっくらした頬、短髪、つむじが二つある。身長109cm。",
+      faceZh: "脸颊圆润，短发，头顶有两个发旋。身高109cm。",
+      clothes: "オレンジ色の長袖シャツ、紺色のオーバーオール、赤い靴。",
+      clothesZh: "橙色长袖衬衫、藏青色背带裤、红色鞋子。",
+      note: "団地内の広場へ三輪車で出かけたまま戻らず、三輪車だけが残されていた。",
+      noteZh: "骑三轮车去小区广场后未归，现场只留下了三轮车。"
+    },
+    {
+      id: "MP-2001-015",
+      name: "三浦 結衣",
+      nameZh: "三浦 结衣",
+      kana: "みうら ゆい",
+      romaji: "Miura Yui",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1992年11月4日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2001年1月28日",
+      area: "北海道小樽市",
+      areaZh: "北海道小樽市",
+      face: "色白で目がぱっちりしている、ボブカット。身長124cm。",
+      faceZh: "皮肤白皙，大眼睛，波波头。身高124cm。",
+      clothes: "ピンク色のスキーウェア、白いニット帽、紺色のスノーブーツ。",
+      clothesZh: "粉色滑雪服、白色针织帽、藏青色雪地靴。",
+      note: "近所の児童館で本を読んだ後、帰宅途中に消息を絶つ。",
+      noteZh: "在附近儿童馆看完书后，于回家途中失去踪迹。"
+    },
+    {
+      id: "MP-2001-031",
+      name: "藤原 大地",
+      nameZh: "藤原 大地",
+      kana: "ふじわら だいち",
+      romaji: "Fujiwara Daichi",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1992年12月5日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2001年3月12日",
+      area: "東京都八王子市",
+      areaZh: "东京都八王子市",
+      face: "丸顔で目が大きく、前髪を短く切り揃えている。身長126cm。",
+      faceZh: "圆脸大眼，刘海剪得很短很整齐。身高126cm。",
+      clothes: "赤と白のボーダー柄シャツ、黒のジャージズボン、青色のスニーカー。",
+      clothesZh: "红白条纹衫、黑色运动长裤、蓝色运动鞋。",
+      note: "小学校からの下校途中、通学路の商店街を抜けた先で目撃されたのが最後。",
+      noteZh: "小学放学途中，穿过上学路商业街后被人目击，此后失踪。"
+    },
+    {
+      id: "MP-2001-058",
+      name: "平野 健太",
+      nameZh: "平野 健太",
+      kana: "ひらの けんた",
+      romaji: "Hirano Kenta",
+      age: "11歳",
+      ageZh: "11岁",
+      birthday: "1990年4月29日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2001年5月6日",
+      area: "茨城県水戸市",
+      areaZh: "茨城县水户市",
+      face: "細身で背が高い、短髪、銀縁の眼鏡を着用。身長146cm。",
+      faceZh: "身材瘦高，短发，戴银框眼镜。身高146cm。",
+      clothes: "グレーのパーカー、ジーンズ、黒のバスケットシューズ。",
+      clothesZh: "灰色卫衣、牛仔裤、黑色篮球鞋。",
+      note: "大型書店のコミック売り場で友人と別れた後、帰宅せず。",
+      noteZh: "在大型书店的漫画区与朋友分开后未回家。"
+    },
+    {
+      id: "MP-2001-074",
+      name: "野村 栞",
+      nameZh: "野村 栞",
+      kana: "のむら しおり",
+      romaji: "Nomura Shiori",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1995年2月8日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "2001年6月3日",
+      area: "長野県松本市",
+      areaZh: "长野县松本市",
+      face: "おかっぱ頭、笑うと目が細くなる、左頬にえくぼ。身長115cm。",
+      faceZh: "齐耳短发，笑起来眼睛弯弯的，左脸颊有酒窝。身高115cm。",
+      clothes: "水色のワンピース、白いカーディガン、ピンク色のサンダル。",
+      clothesZh: "浅蓝色连衣裙、白色开衫、粉色凉鞋。",
+      note: "自宅の庭でシャボン玉をして遊んでいたところ、わずか数分の間に姿を消す。",
+      noteZh: "在自家院子里吹泡泡玩耍时，短短几分钟内便消失不见。"
+    },
+    // ★重要ターゲット1（1ページ目中盤に配置）
+    {
+      id: "MP-2001-089",
+      name: "江口 理子",
+      nameZh: "江口 理子",
+      kana: "えぐち りこ",
+      romaji: "Eguchi Riko",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1993年8月19日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2001年6月23日",
+      area: "埼玉県さいたま市",
+      areaZh: "埼玉县埼玉市",
+      face: "あごのラインで揃えた黒髪のおかっぱ頭、穏やかな目元。当時の記録では身長121.5cm・体重22.8kg。",
+      faceZh: "齐下巴的黑色短发，眼神温和。当时记录身高121.5cm、体重22.8kg。",
+      clothes: "白い丸襟の半袖ブラウス、紺色のプリーツスカート、赤いキャンバススニーカー。",
+      clothesZh: "白色圆领短袖衬衫、藏青色百褶裙、红色帆布运动鞋。",
+      note: "前夜にローカル番組の収録へ参加した翌日、自宅近くの児童公園へ出かけたまま行方不明。",
+      noteZh: "前一天参加地方电视台节目录制后，次日出门前往自家附近的儿童公园便下落不明。"
+    },
+    {
+      id: "MP-2001-112",
+      name: "菊地 蓮",
+      nameZh: "菊地 莲",
+      kana: "きくち れん",
+      romaji: "Kikuchi Ren",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1992年7月10日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2001年8月14日",
+      area: "福島県郡山市",
+      areaZh: "福岛县郡山市",
+      face: "日焼けした肌、短髪、右眉の端に小さなほくろ。身長133cm。",
+      faceZh: "肤色晒黑，短发，右眉梢有一颗小痣。身高133cm。",
+      clothes: "紺色の野球チームTシャツ、白いハーフパンツ、黒のスポーツサンダル。",
+      clothesZh: "藏青色棒球队T恤、白色及膝短裤、黑色运动凉鞋。",
+      note: "河川敷のグラウンドでの練習後、一人で歩いて帰る途中に消息不明。",
+      noteZh: "在河滩球场结束训练后，独自步行回家途中下落不明。"
+    },
+    {
+      id: "MP-2001-140",
+      name: "菅原 菜々子",
+      nameZh: "菅原 菜菜子",
+      kana: "すがわら ななこ",
+      romaji: "Sugawara Nanako",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1993年9月30日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2001年10月7日",
+      area: "広島県福山市",
+      areaZh: "广岛县福山市",
+      face: "セミロングの黒髪を二つ結び、やや垂れ目。身長125cm。",
+      faceZh: "齐肩黑发扎成双马尾，眼角略微下垂。身高125cm。",
+      clothes: "ベージュの長袖カットソー、赤いチェックのキュロット、白い運動靴。",
+      clothesZh: "米色长袖针织衫、红色格子裤裙、白色运动鞋。",
+      note: "地域の子供会イベントの帰り道、神社前の坂道で目撃されたのが最後。",
+      noteZh: "参加社区儿童会活动回家途中，在神社前坡道被人目击，此后失踪。"
+    },
+    {
+      id: "MP-2001-174",
+      name: "岡本 莉子",
+      nameZh: "冈本 莉子",
+      kana: "おかもと りこ",
+      romaji: "Okamoto Riko",
+      age: "5歳",
+      ageZh: "5岁",
+      birthday: "1996年6月30日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "2001年11月19日",
+      area: "埼玉県川口市",
+      areaZh: "埼玉县川口市",
+      face: "頬がふっくらしており、二つの三つ編みにしている。身長108cm。",
+      faceZh: "脸颊肉嘟嘟的，梳着两条麻花辫。身高108cm。",
+      clothes: "ピンク色のフリース上着、白いタイツ、黒のエナメル靴。",
+      clothesZh: "粉色摇粒绒外套、白色连裤袜、黑色漆皮鞋。",
+      note: "母親と大型スーパーで買い物中、玩具売り場付近で姿が見えなくなる。",
+      noteZh: "随母亲在大型超市购物时，于玩具区附近走失。"
+    },
+    {
+      id: "MP-2001-198",
+      name: "中島 優斗",
+      nameZh: "中岛 优斗",
+      kana: "なかじま ゆうと",
+      romaji: "Nakajima Yuuto",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1994年5月12日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2001年12月24日",
+      area: "京都府宇治市",
+      areaZh: "京都府宇治市",
+      face: "丸顔、前髪を短く揃えている、左耳たぶが少し大きい。身長119cm。",
+      faceZh: "圆脸，刘海剪得很整齐，左耳垂略大。身高119cm。",
+      clothes: "緑色のダウンベスト、白のトレーナー、紺色のズボン、青の運動靴。",
+      clothesZh: "绿色羽绒马甲、白色卫衣、藏青色长裤、蓝色运动鞋。",
+      note: "夕方、駅前のケーキ屋へ母親と買い物に行く途中で人混みにはぐれる。",
+      noteZh: "傍晚与母亲前往车站前蛋糕店购物时，在人群中走散。"
+    },
+    {
+      id: "MP-2002-004",
+      name: "橋本 美咲",
+      nameZh: "桥本 美咲",
+      kana: "はしもと みさき",
+      romaji: "Hashimoto Misaki",
+      age: "10歳",
+      ageZh: "10岁",
+      birthday: "1991年10月2日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2002年1月5日",
+      area: "岡山県倉敷市",
+      areaZh: "冈山县仓敷市",
+      face: "肩までのストレートヘア、鼻筋が通っている。身長137cm。",
+      faceZh: "齐肩直发，鼻梁挺直。身高137cm。",
+      clothes: "紫色のフリース、黒のストレッチパンツ、茶色のムートンブーツ。",
+      clothesZh: "紫色摇粒绒上衣、黑色弹力长裤、棕色雪地靴。",
+      note: "初詣の帰り道、商店街のアーケードを抜けた先で行方不明。",
+      noteZh: "新年参拜回家途中，走出商业街拱廊后失踪。"
+    },
+    {
+      id: "MP-2002-009",
+      name: "内田 誠",
+      nameZh: "内田 诚",
+      kana: "うちだ まこと",
+      romaji: "Uchida Makoto",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1995年11月17日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2002年1月9日",
+      area: "群馬県前橋市",
+      areaZh: "群马县前桥市",
+      face: "色白、くせ毛、少し内股で歩く癖がある。身長114cm。",
+      faceZh: "皮肤白皙，自然卷发，走路略微内八字。身高114cm。",
+      clothes: "赤と紺のツートンカラーのジャンパー、グレーのズボン、白いスニーカー。",
+      clothesZh: "红蓝拼色夹克、灰色长裤、白色运动鞋。",
+      note: "幼稚園の降園後、自宅マンションの駐輪場で母親が目を離した隙にいなくなる。",
+      noteZh: "幼儿园放学后，在自家公寓停车场母亲一转眼的工夫便不见了。"
+    },
+    // ★重要ターゲット2（1ページ目末尾に配置）
+    {
+      id: "MP-2002-014",
+      name: "小島 直哉",
+      nameZh: "小岛 直哉",
+      kana: "こじま なおや",
+      romaji: "Kojima Naoya",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1994年10月13日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2002年1月13日",
+      area: "東京都練馬区",
+      areaZh: "东京都练马区",
+      face: "やや太めの眉、短髪、笑うと右頬にえくぼができる。身長120cm。",
+      faceZh: "眉毛偏粗，短发，笑起来右脸颊有个酒窝。身高120cm。",
+      clothes: "青色のダウンジャケット、グレーのトレーナー、濃い紺色のジーンズ、黒の運動靴。",
+      clothesZh: "蓝色羽绒服、灰色卫衣、深藏青色牛仔裤、黑色运动鞋。",
+      note: "自宅前の道路で遊んでいたところ、夕方を過ぎても戻らず家族が通報。",
+      noteZh: "在自家门前马路上玩耍，过了傍晚仍未回家，家人随即报警。"
+    },
+
+    // ==================== 【2ページ目：21〜40件】 ====================
+    {
+      id: "MP-2002-038",
+      name: "原田 健司",
+      nameZh: "原田 健司",
+      kana: "はらだ けんじ",
+      romaji: "Harada Kenji",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1992年6月18日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2002年2月27日",
+      area: "栃木県小山市",
+      areaZh: "栃木县小山市",
+      face: "スポーツ刈り、目が大きくはっきりした顔立ち。身長132cm。",
+      faceZh: "平头，眼睛很大，五官分明。身高132cm。",
+      clothes: "紺色のベンチコート、黒のジャージ上下、白のスニーカー。",
+      clothesZh: "藏青色长款运动外套、黑色运动套装、白色运动鞋。",
+      note: "スイミングスクールの送迎バスを降りた後、自宅までの約200mの間で消息を絶つ。",
+      noteZh: "从游泳班接送巴士下车后，在距离家约200米的路段内失去踪迹。"
+    },
+    {
+      id: "MP-2002-055",
+      name: "工藤 遥香",
+      nameZh: "工藤 遥香",
+      kana: "くどう はるか",
+      romaji: "Kudou Haruka",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1993年12月19日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2002年3月30日",
+      area: "青森県弘前市",
+      areaZh: "青森县弘前市",
+      face: "長い黒髪をポニーテールにしている、色白。身長126cm。",
+      faceZh: "黑色长发扎成马尾辫，皮肤白皙。身高126cm。",
+      clothes: "黄色の春物コート、白いタートルネック、デニムスカート、黒の靴。",
+      clothesZh: "黄色春款外套、白色高领衫、牛仔裙、黑色鞋子。",
+      note: "図書館へ絵本を借りに出かけたまま帰宅せず。",
+      noteZh: "出门去图书馆借绘本后一直未归。"
+    },
+    {
+      id: "MP-2002-077",
+      name: "長谷川 駿",
+      nameZh: "长谷川 骏",
+      kana: "はせがわ しゅん",
+      romaji: "Hasegawa Shun",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1993年1月22日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2002年5月3日",
+      area: "群馬県高崎市",
+      areaZh: "群马县高崎市",
+      face: "スポーツ刈り、鼻筋が通っており左眉の上に小さな傷跡。身長132cm。",
+      faceZh: "平头，鼻梁挺直，左眉上方有一道小疤痕。身高132cm。",
+      clothes: "緑色の半袖ポロシャツ、カーキ色の半ズボン、緑色の野球帽。",
+      clothesZh: "绿色短袖POLO衫、卡其色短裤、绿色棒球帽。",
+      note: "祖父母宅の近くの河川敷へ虫取りに出かけたまま行方不明。",
+      noteZh: "去祖父母家附近的河滩捉虫子后失踪。"
+    },
+    {
+      id: "MP-2002-091",
+      name: "酒井 桃子",
+      nameZh: "酒井 桃子",
+      kana: "さかい ももこ",
+      romaji: "Sakai Momoko",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1996年3月3日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2002年6月11日",
+      area: "石川県金沢市",
+      areaZh: "石川县金泽市",
+      face: "丸顔、前髪を眉上で切り揃えたおかっぱ頭。身長115cm。",
+      faceZh: "圆脸，齐耳短发，刘海剪在眉毛上方。身高115cm。",
+      clothes: "ピンク色の半袖Tシャツ、白いフレアスカート、赤いサンダル。",
+      clothesZh: "粉色短袖T恤、白色喇叭裙、红色凉鞋。",
+      note: "近所の駄菓子屋へ100円玉を握って出かけたまま帰らず。",
+      noteZh: "攥着100日元硬币去附近零食店买东西后未归。"
+    },
+    {
+      id: "MP-2002-108",
+      name: "安藤 翼",
+      nameZh: "安藤 翼",
+      kana: "あんどう つばさ",
+      romaji: "Andou Tsubasa",
+      age: "10歳",
+      ageZh: "10岁",
+      birthday: "1991年11月25日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "2002年7月14日",
+      area: "千葉県市川市",
+      areaZh: "千叶县市川市",
+      face: "痩せ型、やや茶色がかった黒髪、右顎に小さなほくろ。身長138cm。",
+      faceZh: "体型偏瘦，黑发略带棕色，右下巴有颗小痣。身高138cm。",
+      clothes: "白のポロシャツ、ベージュのチノパン、青のキャンバススニーカー。",
+      clothesZh: "白色POLO衫、米色休闲长裤、蓝色帆布运动鞋。",
+      note: "夏休み前の日曜日に市民プールへ出かけた後、行方不明。",
+      noteZh: "暑假前的周日去市民游泳池后失踪。"
+    },
+    {
+      id: "MP-2002-119",
+      name: "横山 結菜",
+      nameZh: "横山 结菜",
+      kana: "よこやま ゆいな",
+      romaji: "Yokoyama Yuina",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1995年4月6日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2002年7月28日",
+      area: "神奈川県藤沢市",
+      areaZh: "神奈川县藤泽市",
+      face: "肩までの黒髪、日焼けしている、八重歯がある。身長121cm。",
+      faceZh: "齐肩黑发，皮肤晒黑，有虎牙。身高121cm。",
+      clothes: "水色のタンクトップ、デニムのショートパンツ、白いビーチサンダル。",
+      clothesZh: "浅蓝色背心、牛仔短裤、白色人字拖。",
+      note: "海沿いの遊歩道で家族と散歩中、トイレへ行ったきり戻らず。",
+      noteZh: "在海滨步道与家人散步时，去了一趟洗手间便再未回来。"
+    },
+    {
+      id: "MP-2002-125",
+      name: "宮本 拓海",
+      nameZh: "宫本 拓海",
+      kana: "みやもと たくみ",
+      romaji: "Miyamoto Takumi",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1994年2月1日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2002年8月4日",
+      area: "三重県四日市市",
+      areaZh: "三重县四日市市",
+      face: "短髪、丸い鼻、左腕に予防接種の跡がくっきり残っている。身長125cm。",
+      faceZh: "短发，圆鼻子，左臂留有明显的疫苗接种疤痕。身高125cm。",
+      clothes: "黒の半袖Tシャツ、迷彩柄の半ズボン、緑色のスニーカー。",
+      clothesZh: "黑色短袖T恤、迷彩短裤、绿色运动鞋。",
+      note: "昆虫採集のため裏山の雑木林へ入ったまま消息を絶つ。",
+      noteZh: "为采集昆虫进入后山杂树林后下落不明。"
+    },
+    {
+      id: "MP-2002-129",
+      name: "望月 花音",
+      nameZh: "望月 花音",
+      kana: "もちづき かのん",
+      romaji: "Mochizuki Kanon",
+      age: "5歳",
+      ageZh: "5岁",
+      birthday: "1997年1月14日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2002年8月8日",
+      area: "山梨県甲府市",
+      areaZh: "山梨县甲府市",
+      face: "小柄、二つの三つ編み、大きな黒目。身長107cm。",
+      faceZh: "身材娇小，梳两条麻花辫，黑眼珠很大。身高107cm。",
+      clothes: "白地にいちご柄のワンピース、ピンク色の靴下、白い靴。",
+      clothesZh: "白底草莓图案连衣裙、粉色袜子、白色鞋子。",
+      note: "祖母宅の縁側でスイカを食べた後、庭先から姿を消す。",
+      noteZh: "在祖母家走廊吃完西瓜后，从院子里消失不见。"
+    },
+    // ★重要ターゲット3（2ページ目中盤に配置）
+    {
+      id: "MP-2002-132",
+      name: "田辺 春奈",
+      nameZh: "田边 春奈",
+      kana: "たなべ はるな",
+      romaji: "Tanabe Haruna",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1993年5月4日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "2002年8月10日",
+      area: "埼玉県越谷市",
+      areaZh: "埼玉县越谷市",
+      face: "左目の下に目立つ大きなほくろがある。セミロングの黒髪をゴムで結んでいる。身長131cm。",
+      faceZh: "左眼下方有一颗显眼的大黑痣。齐肩黑发用发圈扎起。身高131cm。",
+      clothes: "黄色い半袖Tシャツ、デニム生地のオーバーオール、白いサンダル。",
+      clothesZh: "黄色短袖T恤、牛仔背带裤、白色凉鞋。",
+      note: "習い事の絵画教室へ向かう途中、駅前の横断歩道を渡った後に行方が分からなくなる。",
+      noteZh: "前往绘画兴趣班途中，穿过车站前人行横道后下落不明。"
+    },
+    {
+      id: "MP-2002-156",
+      name: "岩崎 颯太",
+      nameZh: "岩崎 飒太",
+      kana: "いわさき そうた",
+      romaji: "Iwasaki Souta",
+      age: "11歳",
+      ageZh: "11岁",
+      birthday: "1991年6月9日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2002年9月16日",
+      area: "岐阜県大垣市",
+      areaZh: "岐阜县大垣市",
+      face: "長身、短髪、左頬に小さなニキビ跡。身長145cm。",
+      faceZh: "个子较高，短发，左脸颊有小痘印。身高145cm。",
+      clothes: "赤のラガーシャツ、紺色のハーフパンツ、白の運動靴。",
+      clothesZh: "红色橄榄球衫、藏青色及膝短裤、白色运动鞋。",
+      note: "塾の模試を終えて夕方6時頃に校舎を出た後、帰宅せず。",
+      noteZh: "结束补习班模拟考后于傍晚6点左右离开教学楼，此后未归。"
+    },
+    {
+      id: "MP-2002-195",
+      name: "石井 美優",
+      nameZh: "石井 美优",
+      kana: "いしい みゆ",
+      romaji: "Ishii Miyu",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1995年8月8日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2002年10月31日",
+      area: "茨城県つくば市",
+      areaZh: "茨城县筑波市",
+      face: "色白で目が細く、前髪を横に流している。身長119cm。",
+      faceZh: "皮肤白皙，眼睛细长，斜刘海。身高119cm。",
+      clothes: "オレンジ色のカーディガン、チェック柄のスカート、茶色のブーツ。",
+      clothesZh: "橙色开衫、格子裙、棕色短靴。",
+      note: "図書館へ本を返しに行くと言って自転車で自宅を出た後、駐輪場に自転車だけが残されていた。",
+      noteZh: "说要去图书馆还书，骑自行车离家后，停车棚里只留下了自行车。"
+    },
+    {
+      id: "MP-2002-214",
+      name: "上野 陸",
+      nameZh: "上野 陆",
+      kana: "うえの りく",
+      romaji: "Ueno Riku",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1996年9月12日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2002年11月24日",
+      area: "熊本県八代市",
+      areaZh: "熊本县八代市",
+      face: "丸顔、短髪、右耳の横に小さなホクロ。身長115cm。",
+      faceZh: "圆脸，短发，右耳旁有颗小痣。身高115cm。",
+      clothes: "紺色のトレーナー、ベージュのコーデュロイパンツ、黒の運動靴。",
+      clothesZh: "藏青色卫衣、米色灯芯绒长裤、黑色运动鞋。",
+      note: "公園の滑り台で遊んでいたところ、友人が目を離した隙にいなくなる。",
+      noteZh: "在公园滑梯玩耍时，小伙伴一不留神便不见了踪影。"
+    },
+    {
+      id: "MP-2002-239",
+      name: "千葉 琴音",
+      nameZh: "千叶 琴音",
+      kana: "ちば ことね",
+      romaji: "Chiba Kotone",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1994年7月7日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2002年12月15日",
+      area: "岩手県盛岡市",
+      areaZh: "岩手县盛冈市",
+      face: "色白、おかっぱ頭、鼻の頭にそばかすがある。身長124cm。",
+      faceZh: "皮肤白皙，齐耳短发，鼻尖有雀斑。身高124cm。",
+      clothes: "白いダウンジャケット、赤いマフラー、黒のタイツ、茶色のブーツ。",
+      clothesZh: "白色羽绒服、红色围巾、黑色连裤袜、棕色短靴。",
+      note: "クリスマス会のプレゼントを買いに商店街へ出かけたまま消息不明。",
+      noteZh: "去商业街购买圣诞聚会礼物后音讯全无。"
+    },
+    {
+      id: "MP-2003-008",
+      name: "武田 浩二",
+      nameZh: "武田 浩二",
+      kana: "たけだ こうじ",
+      romaji: "Takeda Kouji",
+      age: "10歳",
+      ageZh: "10岁",
+      birthday: "1992年10月28日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2003年1月19日",
+      area: "大分県別府市",
+      areaZh: "大分县别府市",
+      face: "ガッチリした体格、短髪、濃い眉。身長139cm。",
+      faceZh: "体格结实，短发，浓眉。身高139cm。",
+      clothes: "グレーのフリース、紺色のジャージズボン、青いスニーカー。",
+      clothesZh: "灰色摇粒绒外套、藏青色运动长裤、蓝色运动鞋。",
+      note: "日曜日の午前中にゲームセンターへ行くと言って家を出たまま戻らず。",
+      noteZh: "周日上午说要去游戏厅，出门后便再未回来。"
+    },
+    {
+      id: "MP-2003-016",
+      name: "松井 沙織",
+      nameZh: "松井 沙织",
+      kana: "まつい さおり",
+      romaji: "Matsui Saori",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1993年11月11日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "2003年2月2日",
+      area: "滋賀県大津市",
+      areaZh: "滋贺县大津市",
+      face: "セミロングの黒髪、眼鏡着用、穏やかな顔立ち。身長130cm。",
+      faceZh: "齐肩黑发，戴眼镜，长相文静温和。身高130cm。",
+      clothes: "水色のコート、白のセーター、チェックのスカート、黒のローファー。",
+      clothesZh: "浅蓝色大衣、白色毛衣、格子裙、黑色乐福鞋。",
+      note: "習字教室の帰り、駅前のバス停で目撃されたのが最後。",
+      noteZh: "书法班下课回家途中，在车站前公交站被人目击，此后失踪。"
+    },
+    {
+      id: "MP-2003-022",
+      name: "金子 大地",
+      nameZh: "金子 大地",
+      kana: "かねこ だいち",
+      romaji: "Kaneko Daichi",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1995年12月3日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2003年2月14日",
+      area: "東京都足立区",
+      areaZh: "东京都足立区",
+      face: "細面、前髪を短く切り揃えている、左利き。身長118cm。",
+      faceZh: "瘦削脸型，刘海剪得很整齐，左撇子。身高118cm。",
+      clothes: "黄色のジャンパー、黒のズボン、白と赤のスニーカー。",
+      clothesZh: "黄色夹克、黑色长裤、白红配色运动鞋。",
+      note: "小学校からの下校中、途中で友人と別れた後に帰宅せず。",
+      noteZh: "小学放学途中，半路与同学分开后未回家。"
+    },
+    // ★重要ターゲット4（2ページ目後半に配置）
+    {
+      id: "MP-2003-029",
+      name: "高橋 悠真",
+      nameZh: "高桥 悠真",
+      kana: "たかはし ゆうま",
+      romaji: "Takahashi Yuuma",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1994年11月28日",
+      blood: "A型（Rhマイナス）",
+      bloodZh: "A型（Rh阴性）",
+      disappearedDate: "2003年2月23日",
+      area: "千葉県松戸市",
+      areaZh: "千叶县松户市",
+      face: "色白で細面、涼しげな目元。前髪を眉の上で真っ直ぐ切り揃えている。身長125cm。",
+      faceZh: "皮肤白皙，脸型瘦削，眉眼清秀。齐刘海修剪在眉毛上方。身高125cm。",
+      clothes: "深緑色のパーカー、黒のカーゴパンツ、左手首に赤い毛糸で編んだブレスレットを着用。",
+      clothesZh: "墨绿色连帽卫衣、黑色工装裤、左手腕戴着红毛线编织的手链。",
+      note: "日曜日の午後、団地内の郵便ポストへ手紙を出しに行ったきり帰宅せず。",
+      noteZh: "周日下午出门去小区邮筒寄信后一去不回。"
+    },
+    {
+      id: "MP-2003-047",
+      name: "坂本 舞",
+      nameZh: "坂本 舞",
+      kana: "さかもと まい",
+      romaji: "Sakamoto Mai",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1996年8月24日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2003年3月29日",
+      area: "和歌山県和歌山市",
+      areaZh: "和歌山县和歌山市",
+      face: "丸顔、肩までの黒髪、右頬に小さなエクボ。身長114cm。",
+      faceZh: "圆脸，齐肩黑发，右脸颊有小酒窝。身高114cm。",
+      clothes: "ピンク色のカーディガン、花柄のスカート、白い運動靴。",
+      clothesZh: "粉色开衫、碎花裙、白色运动鞋。",
+      note: "桜祭りの露店付近で母親が目を離した数分の間に行方不明。",
+      noteZh: "在樱花祭摊位附近，母亲移开视线的几分钟内失踪。"
+    },
+    {
+      id: "MP-2003-068",
+      name: "大野 健",
+      nameZh: "大野 健",
+      kana: "おおの けん",
+      romaji: "Oono Ken",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1993年9月15日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2003年4月27日",
+      area: "愛媛県松山市",
+      areaZh: "爱媛县松山市",
+      face: "短髪、日焼けしている、上の犬歯が少し尖っている。身長131cm。",
+      faceZh: "短发，皮肤晒黑，上犬齿略尖。身高131cm。",
+      clothes: "白い長袖Tシャツ、ジーンズ、黒のスニーカー。",
+      clothesZh: "白色长袖T恤、牛仔裤、黑色运动鞋。",
+      note: "児童公園のサッカーゴール付近で遊んでいた後、夕方になっても帰宅せず。",
+      noteZh: "在儿童公园足球门附近玩耍后，直至傍晚也未回家。"
+    },
+    {
+      id: "MP-2003-085",
+      name: "小川 真由",
+      nameZh: "小川 真由",
+      kana: "おがわ まゆ",
+      romaji: "Ogawa Mayu",
+      age: "10歳",
+      ageZh: "10岁",
+      birthday: "1992年12月30日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2003年5月18日",
+      area: "富山県富山市",
+      areaZh: "富山县富山市",
+      face: "長い黒髪を一つ結び、細身、色白。身長138cm。",
+      faceZh: "黑色长发扎成单马尾，身材纤细，皮肤白皙。身高138cm。",
+      clothes: "ベージュのパーカー、デニムのキュロット、水色のスニーカー。",
+      clothesZh: "米色连帽卫衣、牛仔裤裙、浅蓝色运动鞋。",
+      note: "そろばん教室からの帰宅途中、踏切を渡った先で消息を絶つ。",
+      noteZh: "从珠算班回家途中，穿过铁路道口后失去踪迹。"
+    },
+
+    // ==================== 【3ページ目：41〜60件】 ====================
+    {
+      id: "MP-2003-104",
+      name: "村上 航平",
+      nameZh: "村上 航平",
+      kana: "むらかみ こうへい",
+      romaji: "Murakami Kouhei",
+      age: "11歳",
+      ageZh: "11岁",
+      birthday: "1991年11月9日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2003年6月14日",
+      area: "栃木県宇都宮市",
+      areaZh: "栃木县宇都宫市",
+      face: "黒縁の眼鏡を着用、やや痩せ型、くせ毛。身長144cm。",
+      faceZh: "戴黑框眼镜，体型偏瘦，自然卷发。身高144cm。",
+      clothes: "白い半袖シャツ、紺色のスラックス、黒のリュックサック。",
+      clothesZh: "白色短袖衬衫、藏青色西裤、黑色双肩包。",
+      note: "土曜日の午前中、塾の模試を受けに出かけたまま会場に現れず。",
+      noteZh: "周六上午出门去补习班参加模拟考，却未出现在考场。"
+    },
+    {
+      id: "MP-2003-121",
+      name: "福永 紗季",
+      nameZh: "福永 纱季",
+      kana: "ふくなが さき",
+      romaji: "Fukunaga Saki",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1996年1月18日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2003年7月6日",
+      area: "鹿児島県鹿児島市",
+      areaZh: "鹿儿岛县鹿儿岛市",
+      face: "おかっぱ頭、目が大きく、左腕に小さなあざがある。身長119cm。",
+      faceZh: "齐耳短发，大眼睛，左臂有块小胎记。身高119cm。",
+      clothes: "黄色の半袖ブラウス、紺色のスカート、白いサンダル。",
+      clothesZh: "黄色短袖衬衫、藏青色裙子、白色凉鞋。",
+      note: "夏祭りの七夕飾りを見に近所の商店街へ出かけたまま行方不明。",
+      noteZh: "去附近商业街看夏日祭七夕装饰后失踪。"
+    },
+    {
+      id: "MP-2003-139",
+      name: "新井 悠斗",
+      nameZh: "新井 悠斗",
+      kana: "あらい ゆうと",
+      romaji: "Arai Yuuto",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1995年2月27日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2003年8月2日",
+      area: "埼玉県熊谷市",
+      areaZh: "埼玉县熊谷市",
+      face: "スポーツ刈り、色黒、鼻の下に小さな傷跡。身長126cm。",
+      faceZh: "平头，肤色黝黑，鼻下有一道小疤痕。身高126cm。",
+      clothes: "青いTシャツ、グレーのハーフパンツ、黒のスポーツサンダル。",
+      clothesZh: "蓝色T恤、灰色及膝短裤、黑色运动凉鞋。",
+      note: "市民体育館の卓球開放日に行った帰り、駐輪場から姿を消す。",
+      noteZh: "参加市民体育馆乒乓球开放日活动回家时，从停车棚消失。"
+    },
+    {
+      id: "MP-2003-152",
+      name: "太田 琴美",
+      nameZh: "太田 琴美",
+      kana: "おおた ことみ",
+      romaji: "Oota Kotomi",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1997年4月19日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "2003年8月21日",
+      area: "香川県高松市",
+      areaZh: "香川县高松市",
+      face: "肩までの黒髪、丸顔、笑うと目が三日月形になる。身長113cm。",
+      faceZh: "齐肩黑发，圆脸，笑起来眼睛弯成月牙。身高113cm。",
+      clothes: "白の半袖Tシャツ、ピンク色のサロペット、水色の靴。",
+      clothesZh: "白色短袖T恤、粉色背带裤、浅蓝色鞋子。",
+      note: "お盆休みで帰省中の祖父母宅近くの神社で遊んでいたまま戻らず。",
+      noteZh: "盂兰盆节回乡探亲期间，在祖父母家附近神社玩耍后未归。"
+    },
+    {
+      id: "MP-2003-160",
+      name: "堀内 颯",
+      nameZh: "堀内 飒",
+      kana: "ほりうち はやて",
+      romaji: "Horiuchi Hayate",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1994年6月5日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2003年9月1日",
+      area: "神奈川県川崎市",
+      areaZh: "神奈川县川崎市",
+      face: "痩せ型、短髪、やや釣り目。身長132cm。",
+      faceZh: "体型偏瘦，短发，眼角略微上挑。身高132cm。",
+      clothes: "緑色のポロシャツ、ベージュの半ズボン、白いスニーカー。",
+      clothesZh: "绿色POLO衫、米色短裤、白色运动鞋。",
+      note: "始業式の日の放課後、友達と公園で別れた直後に消息不明。",
+      noteZh: "开学典礼当天放学后，在公园与同学分开后随即下落不明。"
+    },
+    // ★重要ターゲット5（3ページ目序盤〜中盤に配置）
+    {
+      id: "MP-2003-168",
+      name: "北野 愛希",
+      nameZh: "北野 爱希",
+      kana: "きたの あき",
+      romaji: "Kitano Aki",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1996年3月17日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2003年9月7日",
+      area: "東京都府中市",
+      areaZh: "东京都府中市",
+      face: "大きな黒目、あごまである黒髪で、前髪をピンク色のプラスチック製ヘアピンで留めている。身長118cm。",
+      faceZh: "黑眼珠很大，齐下巴黑发，刘海用粉色塑料发卡别着。身高118cm。",
+      clothes: "淡いピンク色の半袖ワンピース、白い薄手のカーディガン、水色のスニーカー。",
+      clothesZh: "淡粉色短袖连衣裙、白色薄款开衫、浅蓝色运动鞋。",
+      note: "夕方、自宅近くの公園で童謡のような歌を口ずさんでいた目撃情報を最後に失踪。",
+      noteZh: "傍晚有人目击她在自家附近公园里哼唱着类似童谣的歌曲，此后失踪。"
+    },
+    {
+      id: "MP-2003-189",
+      name: "遠藤 陽菜",
+      nameZh: "远藤 阳菜",
+      kana: "えんどう ひな",
+      romaji: "Endou Hina",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1995年5月22日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2003年10月12日",
+      area: "宮城県石巻市",
+      areaZh: "宫城县石卷市",
+      face: "セミロングの黒髪、色白、左耳の後ろに小さなホクロ。身長124cm。",
+      faceZh: "齐肩黑发，皮肤白皙，左耳后有颗小痣。身高124cm。",
+      clothes: "オレンジ色の長袖トレーナー、デニムスカート、茶色の靴。",
+      clothesZh: "橙色长袖卫衣、牛仔裙、棕色鞋子。",
+      note: "地域の運動会の帰り、体育館のトイレへ行ったまま戻らず。",
+      noteZh: "社区运动会结束回家时，去了一趟体育馆洗手间便未再出来。"
+    },
+    {
+      id: "MP-2003-211",
+      name: "片山 翔",
+      nameZh: "片山 翔",
+      kana: "かたやま しょう",
+      romaji: "Katayama Shou",
+      age: "10歳",
+      ageZh: "10岁",
+      birthday: "1993年8月14日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2003年11月29日",
+      area: "山口県下関市",
+      areaZh: "山口县下关市",
+      face: "短髪、がっしりした体格、右頬に小さな傷跡。身長137cm。",
+      faceZh: "短发，体格敦实，右脸颊有道小疤痕。身高137cm。",
+      clothes: "黒のウィンドブレーカー、グレーのスウェットパンツ、白のスニーカー。",
+      clothesZh: "黑色防风外套、灰色运动卫裤、白色运动鞋。",
+      note: "土曜日の午後、海沿いの公園へ釣り見学に出かけたまま帰宅せず。",
+      noteZh: "周六下午出门去海滨公园看人钓鱼后未归。"
+    },
+    {
+      id: "MP-2004-022",
+      name: "前田 奈々",
+      nameZh: "前田 奈奈",
+      kana: "まえだ なな",
+      romaji: "Maeda Nana",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1997年7月15日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2004年2月8日",
+      area: "東京都調布市",
+      areaZh: "东京都调布市",
+      face: "小柄で丸顔、前髪を短く切ったおかっぱ頭。身長112cm。",
+      faceZh: "身材娇小圆脸，短刘海齐耳短发。身高112cm。",
+      clothes: "赤いコート、白いマフラー、紺色の長ズボン、ピンク色の長靴。",
+      clothesZh: "红色大衣、白色围巾、藏青色长裤、粉色雨靴。",
+      note: "雪が降り始めた夕方、自宅の庭先で遊んでいたところ目を離した隙にいなくなる。",
+      noteZh: "刚下起雪的傍晚，在自家院子里玩耍时大人一转眼便不见了。"
+    },
+    {
+      id: "MP-2004-067",
+      name: "永井 悠介",
+      nameZh: "永井 悠介",
+      kana: "ながい ゆうすけ",
+      romaji: "Nagai Yuusuke",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1994年12月11日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2004年4月25日",
+      area: "愛知県岡崎市",
+      areaZh: "爱知县冈崎市",
+      face: "細面、黒縁の眼鏡、前髪がやや長め。身長131cm。",
+      faceZh: "瘦削脸型，戴黑框眼镜，刘海略长。身高131cm。",
+      clothes: "紺色のパーカー、ベージュのチノパン、青の運動靴。",
+      clothesZh: "藏青色连帽卫衣、米色休闲长裤、蓝色运动鞋。",
+      note: "模型店へプラモデルを買いに出かけたまま行方不明。",
+      noteZh: "出门去模型店买拼装模型后失踪。"
+    },
+    {
+      id: "MP-2004-112",
+      name: "河野 美穂",
+      nameZh: "河野 美穗",
+      kana: "こうの みほ",
+      romaji: "Kouno Miho",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1996年10月4日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2004年7月18日",
+      area: "宮崎県宮崎市",
+      areaZh: "宫崎县宫崎市",
+      face: "肩までのストレートヘア、日焼けしている。身長120cm。",
+      faceZh: "齐肩直发，皮肤晒黑。身高120cm。",
+      clothes: "水色の半袖Tシャツ、白いキュロット、ピンク色のサンダル。",
+      clothesZh: "浅蓝色短袖T恤、白色裤裙、粉色凉鞋。",
+      note: "夏休み前の日曜日に児童館へ遊びに行った帰り道で消息を絶つ。",
+      noteZh: "暑假前的周日去儿童馆玩耍后，在回家途中失去踪迹。"
+    },
+    {
+      id: "MP-2004-151",
+      name: "斉藤 翼",
+      nameZh: "齐藤 翼",
+      kana: "さいとう つばさ",
+      romaji: "Saitou Tsubasa",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1996年4月1日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2004年9月23日",
+      area: "埼玉県所沢市",
+      areaZh: "埼玉县所泽市",
+      face: "日焼けした肌、八重歯がある、活発な印象の顔立ち。身長127cm。",
+      faceZh: "肤色晒黑，有虎牙，长相活泼机灵。身高127cm。",
+      clothes: "黄色の長袖Tシャツ、青色のデニムパンツ、赤と黒のスニーカー。",
+      clothesZh: "黄色长袖T恤、蓝色牛仔裤、红黑配色运动鞋。",
+      note: "市民体育館のイベント会場から一人で帰路についた後、消息不明。",
+      noteZh: "从市民体育馆活动会场独自踏上归途后下落不明。"
+    },
+    {
+      id: "MP-2004-194",
+      name: "松田 葵",
+      nameZh: "松田 葵",
+      kana: "まつだ あおい",
+      romaji: "Matsuda Aoi",
+      age: "10歳",
+      ageZh: "10岁",
+      birthday: "1994年3月26日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "2004年12月4日",
+      area: "奈良県奈良市",
+      areaZh: "奈良县奈良市",
+      face: "長い黒髪を三つ編みにしている、色白、左利き。身長138cm。",
+      faceZh: "黑色长发编成麻花辫，皮肤白皙，左撇子。身高138cm。",
+      clothes: "赤いダッフルコート、白のマフラー、黒のタイツ、茶色のブーツ。",
+      clothesZh: "红色牛角扣大衣、白色围巾、黑色连裤袜、棕色短靴。",
+      note: "塾の冬期講習の申し込み用紙を提出しに行った帰りに行方不明。",
+      noteZh: "去补习班提交寒假班报名表后在回家途中失踪。"
+    },
+    {
+      id: "MP-2005-019",
+      name: "神田 涼太",
+      nameZh: "神田 凉太",
+      kana: "かんだ りょうた",
+      romaji: "Kanda Ryouta",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1998年6月13日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2005年1月30日",
+      area: "千葉県習志野市",
+      areaZh: "千叶县习志野市",
+      face: "丸顔、短髪、上の前歯が一本抜けている。身長114cm。",
+      faceZh: "圆脸，短发，掉了一颗上门牙。身高114cm。",
+      clothes: "緑色のダウンジャケット、紺色のズボン、白いスニーカー。",
+      clothesZh: "绿色羽绒服、藏青色长裤、白色运动鞋。",
+      note: "団地内の公園で友達と鬼ごっこをしていた最中に姿が消える。",
+      noteZh: "在小区公园里和朋友玩捉迷藏时突然不见了踪影。"
+    },
+    {
+      id: "MP-2005-053",
+      name: "白石 彩乃",
+      nameZh: "白石 彩乃",
+      kana: "しらいし あやの",
+      romaji: "Shiraishi Ayano",
+      age: "8歳",
+      ageZh: "8岁",
+      birthday: "1996年11月20日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2005年4月10日",
+      area: "福岡県北九州市",
+      areaZh: "福冈县北九州市",
+      face: "ボブカット、目がぱっちりしている、右頬に小さなホクロ。身長124cm。",
+      faceZh: "波波头，大眼睛，右脸颊有颗小痣。身高124cm。",
+      clothes: "ピンク色の春物パーカー、デニムのスカート、白い運動靴。",
+      clothesZh: "粉色春款卫衣、牛仔裙、白色运动鞋。",
+      note: "ピアノ教室の発表会練習の帰り、駅前の歩道橋付近で目撃されたのが最後。",
+      noteZh: "钢琴教室发表会排练回家途中，在车站前天桥附近被人目击，此后失踪。"
+    },
+    {
+      id: "MP-2005-088",
+      name: "森本 拓也",
+      nameZh: "森本 拓也",
+      kana: "もりもと たくや",
+      romaji: "Morimoto Takuya",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1995年9月7日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2005年6月19日",
+      area: "大阪府堺市",
+      areaZh: "大阪府堺市",
+      face: "スポーツ刈り、痩せ型、左腕に小さな擦り傷。身長132cm。",
+      faceZh: "平头，体型偏瘦，左臂有道小擦伤。身高132cm。",
+      clothes: "白い半袖ポロシャツ、黒のハーフパンツ、青いスニーカー。",
+      clothesZh: "白色短袖POLO衫、黑色及膝短裤、蓝色运动鞋。",
+      note: "日曜日の午後、自転車で図書館へ行ったまま帰宅せず。",
+      noteZh: "周日下午骑自行车去图书馆后未归。"
+    },
+    {
+      id: "MP-2005-119",
+      name: "福田 結菜",
+      nameZh: "福田 结菜",
+      kana: "ふくだ ゆいな",
+      romaji: "Fukuda Yuina",
+      age: "9歳",
+      ageZh: "9岁",
+      birthday: "1996年5月27日",
+      blood: "AB型（Rh+）",
+      disappearedDate: "2005年8月17日",
+      area: "千葉県柏市",
+      areaZh: "千叶县柏市",
+      face: "長い黒髪をポニーテールにしている、やや垂れ目。身長133cm。",
+      faceZh: "黑色长发扎成马尾辫，眼角略微下垂。身高133cm。",
+      clothes: "白地に花柄のブラウス、デニムのショートパンツ、白いスポーツサンダル。",
+      clothesZh: "白底碎花衬衫、牛仔短裤、白色运动凉鞋。",
+      note: "盆踊り大会の帰り道、友人宅の前で別れた直後に姿が消える。",
+      noteZh: "盂兰盆舞大会散场回家路上，在朋友家门前刚道别便失去踪影。"
+    },
+    {
+      id: "MP-2005-146",
+      name: "村田 健太郎",
+      nameZh: "村田 健太郎",
+      kana: "むらた けんたろう",
+      romaji: "Murata Kentarou",
+      age: "7歳",
+      ageZh: "7岁",
+      birthday: "1998年2月12日",
+      blood: "O型（Rh+）",
+      disappearedDate: "2005年10月2日",
+      area: "茨城県土浦市",
+      areaZh: "茨城县土浦市",
+      face: "丸い輪郭、濃い眉、つむじが二つある。身長119cm。",
+      faceZh: "圆脸轮廓，浓眉，头顶有两个发旋。身高119cm。",
+      clothes: "紺色の長袖Tシャツ、ベージュのズボン、赤と白のスニーカー。",
+      clothesZh: "藏青色长袖T恤、米色长裤、红白配色运动鞋。",
+      note: "地域の秋祭りで神輿を見た後、自宅へ向かう途中で消息不明。",
+      noteZh: "在社区秋祭看完神舆游行后，回家途中下落不明。"
+    },
+    {
+      id: "MP-2005-178",
+      name: "沢田 美月",
+      nameZh: "泽田 美月",
+      kana: "さわだ みつき",
+      romaji: "Sawada Mitsuki",
+      age: "11歳",
+      ageZh: "11岁",
+      birthday: "1994年7月24日",
+      blood: "A型（Rh+）",
+      disappearedDate: "2005年11月23日",
+      area: "静岡県静岡市",
+      areaZh: "静冈县静冈市",
+      face: "肩下までのストレートヘア、細面、左利き。身長144cm。",
+      faceZh: "过肩直发，瘦削脸型，左撇子。身高144cm。",
+      clothes: "グレーのセーター、チェック柄のプリーツスカート、黒のローファー。",
+      clothesZh: "灰色毛衣、格子百褶裙、黑色乐福鞋。",
+      note: "英語教室からの帰宅途中、商店街を抜けた先の公園付近で行方不明。",
+      noteZh: "从英语班回家途中，穿过商业街后的公园附近失踪。"
+    },
+    {
+      id: "MP-2005-204",
+      name: "秋山 颯真",
+      nameZh: "秋山 飒真",
+      kana: "あきやま そうま",
+      romaji: "Akiyama Souma",
+      age: "6歳",
+      ageZh: "6岁",
+      birthday: "1999年4月30日",
+      blood: "B型（Rh+）",
+      disappearedDate: "2005年12月18日",
+      area: "神奈川県平塚市",
+      areaZh: "神奈川县平冢市",
+      face: "色白、くせ毛、笑うと両頬にえくぼができる。身長113cm。",
+      faceZh: "皮肤白皙，自然卷发，笑起来两边脸颊都有酒窝。身高113cm。",
+      clothes: "赤のダウンジャケット、黒のズボン、青の運動靴。",
+      clothesZh: "红色羽绒服、黑色长裤、蓝色运动鞋。",
+      note: "自宅マンションの駐車場で父親が荷物を降ろしていた数分の間に姿を消す。",
+      noteZh: "在自家公寓停车场，父亲卸行李的短短几分钟内消失不见。"
+    }
+  ];
+
+  const PAGE_SIZE = 20;
+  let currentPage = 1;
+  let currentFiltered = missingChildren.slice();
+  let activeModalItem = null;
+
+  const tbody = document.getElementById('case-tbody');
+  const resultCount = document.getElementById('result-count');
+  const paginationEl = document.getElementById('pagination');
+  const keywordInput = document.getElementById('search-keyword');
+  const bloodSelect = document.getElementById('filter-blood');
+  const resetBtn = document.getElementById('reset-btn');
+
+  const modal = document.getElementById('detail-modal');
+  const modalClose = document.getElementById('modal-close');
+
+  function getLang() {
+    return window.ArgI18n ? window.ArgI18n.getLang() : "ja";
+  }
+
+  function formatDateZh(jpDate) {
+    return jpDate.replace(/(\d+)年(\d+)月(\d+)日/, "$1年$2月$3日");
+  }
+
+  // 一覧描画関数（ページネーション対応）
+  function renderList() {
+    const lang = getLang();
+    tbody.innerHTML = '';
+    const total = currentFiltered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    if (total === 0) {
+      resultCount.textContent = lang === "zh" ? "匹配记录：0条" : "該当件数：0件";
+      const emptyMsg = lang === "zh" ? "未找到符合条件的记录。" : "該当する記録が見つかりませんでした。";
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#666;">${emptyMsg}</td></tr>`;
+      paginationEl.innerHTML = '';
+      return;
+    }
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+    const pageItems = currentFiltered.slice(startIdx, endIdx);
+
+    resultCount.textContent = lang === "zh"
+      ? `共 ${total} 条记录，当前显示第 ${startIdx + 1} 〜 ${endIdx} 条（第 ${currentPage} / ${totalPages} 页）`
+      : `全 ${total} 件中 ${startIdx + 1} 〜 ${endIdx} 件目を表示（${currentPage} / ${totalPages} ページ）`;
+
+    const statusLabel = lang === "zh" ? "未找到" : "未発見";
+
+    pageItems.forEach(item => {
+      const displayName = lang === "zh" ? item.nameZh : item.name;
+      const displayReading = lang === "zh" ? item.romaji : item.kana;
+      const displayAge = lang === "zh" ? item.ageZh : item.age;
+      const displayArea = lang === "zh" ? item.areaZh : item.area;
+
+      const tr = document.createElement('tr');
+      tr.className = 'case-row';
+      tr.innerHTML = `
+        <td style="font-family:monospace; color:#555;">${item.id}</td>
+        <td><span class="name-link">${displayName}</span><br><span style="font-size:11px; color:#666;">（${displayReading}）</span></td>
+        <td>${displayAge}</td>
+        <td>${item.disappearedDate}</td>
+        <td>${displayArea}</td>
+        <td><span class="status-badge">${statusLabel}</span></td>
+      `;
+      tr.addEventListener('click', () => openModal(item));
+      tbody.appendChild(tr);
+    });
+
+    renderPagination(totalPages);
+  }
+
+  // ページ切り替えボタン描画
+  function renderPagination(totalPages) {
+    const lang = getLang();
+    paginationEl.innerHTML = '';
+    if (totalPages <= 1) return;
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'page-btn';
+    prevBtn.textContent = lang === "zh" ? '« 上一页' : '« 前へ';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.onclick = () => {
+      currentPage--;
+      renderList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    paginationEl.appendChild(prevBtn);
+
+    for (let p = 1; p <= totalPages; p++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+      btn.textContent = String(p);
+      btn.onclick = () => {
+        currentPage = p;
+        renderList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      paginationEl.appendChild(btn);
+    }
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'page-btn';
+    nextBtn.textContent = lang === "zh" ? '下一页 »' : '次へ »';
+    nextBtn.disabled = currentPage === totalPages;
+    nextBtn.onclick = () => {
+      currentPage++;
+      renderList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    paginationEl.appendChild(nextBtn);
+  }
+
+  // 詳細モーダル表示
+  function openModal(item) {
+    activeModalItem = item;
+    const lang = getLang();
+    const displayName = lang === "zh" ? item.nameZh : item.name;
+    const displayReading = lang === "zh" ? item.romaji : item.kana;
+    const displayAge = lang === "zh" ? item.ageZh : item.age;
+    const displayBlood = lang === "zh" ? (item.bloodZh || item.blood) : item.blood;
+    const displayFace = lang === "zh" ? item.faceZh : item.face;
+    const displayClothes = lang === "zh" ? item.clothesZh : item.clothes;
+    const displayNote = lang === "zh" ? item.noteZh : item.note;
+
+    document.getElementById('modal-case-id').textContent = lang === "zh"
+      ? `信息公开表 [${item.id}]`
+      : `情報公開票 [${item.id}]`;
+    document.getElementById('detail-name').textContent = lang === "zh"
+      ? `${displayName}（${displayReading}） / 失踪时 ${displayAge}`
+      : `${displayName}（${displayReading}） / 当時 ${displayAge}`;
+    document.getElementById('detail-birthday').textContent = formatDateZh(item.birthday);
+    document.getElementById('detail-blood').textContent = displayBlood;
+    document.getElementById('detail-date').textContent = formatDateZh(item.disappearedDate);
+    document.getElementById('detail-face').textContent = displayFace;
+    document.getElementById('detail-clothes').textContent = displayClothes;
+    document.getElementById('detail-note').textContent = displayNote;
+
+    modal.classList.add('active');
+  }
+
+  // 絞り込み処理（日本語・簡体字・ローマ字横断検索対応）
+  function filterData() {
+    const kw = keywordInput.value.trim().toLowerCase();
+    const blood = bloodSelect.value;
+
+    currentFiltered = missingChildren.filter(item => {
+      const matchKw = !kw ||
+        item.name.toLowerCase().includes(kw) ||
+        item.nameZh.toLowerCase().includes(kw) ||
+        item.kana.toLowerCase().includes(kw) ||
+        item.romaji.toLowerCase().includes(kw) ||
+        item.face.toLowerCase().includes(kw) ||
+        item.faceZh.toLowerCase().includes(kw) ||
+        item.area.toLowerCase().includes(kw) ||
+        item.areaZh.toLowerCase().includes(kw) ||
+        item.birthday.includes(kw) ||
+        item.disappearedDate.includes(kw);
+
+      const matchBlood = !blood || item.blood.startsWith(blood);
+      return matchKw && matchBlood;
+    });
+
+    currentPage = 1;
+    renderList();
+  }
+
+  keywordInput.addEventListener('input', filterData);
+  bloodSelect.addEventListener('change', filterData);
+  resetBtn.addEventListener('click', () => {
+    keywordInput.value = '';
+    bloodSelect.value = '';
+    filterData();
+  });
+
+  modalClose.addEventListener('click', () => {
+    modal.classList.remove('active');
+    activeModalItem = null;
+  });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.remove('active');
+      activeModalItem = null;
+    }
+  });
+
+  if (window.ArgI18n) {
+    window.ArgI18n.onLangChange(() => {
+      renderList();
+      if (activeModalItem && modal.classList.contains('active')) {
+        openModal(activeModalItem);
+      }
+    });
+  }
+
+  // 初期表示
+  renderList();
+</script>
+
+</body>
+</html>
