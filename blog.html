@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ja="恒一の制作日誌 〜テレビの向こう側と我が家の記録〜"
+         data-zh="恒一的制作日志 ～电视的另一端与我家的记录～">
+    恒一の制作日誌 〜テレビの向こう側と我が家の記録〜
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px 12px 40px;
+      background-color: #f3efe6;
+      background-image: linear-gradient(90deg, rgba(190, 175, 150, 0.14) 1px, transparent 1px),
+                        linear-gradient(rgba(190, 175, 150, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #332c25;
+      font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", "Meiryo", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.85;
+      position: relative;
+      transition: background-color 0.9s ease, color 0.9s ease;
+    }
+
+    a {
+      color: #7c4a1e;
+      text-decoration: underline;
+    }
+    a:hover {
+      color: #b45309;
+    }
+
+    /* 50秒後に背景をじわじわ埋め尽くすホラー文字レイヤー */
+    #regret-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", "SimSun", serif;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 1.65;
+      letter-spacing: 0.12em;
+      word-break: break-all;
+      padding: 8px;
+    }
+
+    body.haunted-bg #regret-bg {
+      display: block;
+    }
+
+    .regret-word {
+      display: inline-block;
+      margin: 0 8px 4px 0;
+      color: #6e0d0d;
+      opacity: 0;
+      transition: opacity 2.2s ease;
+    }
+
+    .regret-word.strong {
+      color: #b81414;
+      text-shadow: 0 0 6px rgba(180, 0, 0, 0.45);
+    }
+
+    .regret-word.visible {
+      opacity: 0.85;
+    }
+
+    .blog-container {
+      max-width: 880px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #cfc4b2;
+      box-shadow: 0 2px 10px rgba(60, 45, 25, 0.08);
+      position: relative;
+      z-index: 1;
+      transition: background-color 1.2s ease, border-color 1.2s ease;
+    }
+
+    /* ヘッダー */
+    .blog-header {
+      background-color: #5c4938;
+      background-image: linear-gradient(135deg, #5c4938 0%, #785f47 100%);
+      color: #fdf8f0;
+      padding: 24px 130px 18px 26px;
+      border-bottom: 4px solid #b89872;
+      transition: background 0.9s ease, border-color 0.9s ease;
+    }
+
+    .blog-title {
+      margin: 0;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", "SimSun", serif;
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+    }
+
+    .blog-desc {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: #e6dac8;
+    }
+
+    /* フィルタ・並び替えバー */
+    .toolbar {
+      background-color: #f8f5ef;
+      border-bottom: 1px solid #ddd3c3;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 4px 10px;
+      background-color: #ffffff;
+      border: 1px solid #bfb29d;
+      color: #4a3d31;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background-color: #5c4938;
+      color: #ffffff;
+      border-color: #5c4938;
+      font-weight: bold;
+    }
+
+    /* メイン2カラム */
+    .blog-layout {
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .entries-col {
+      flex: 1;
+      padding: 22px 24px;
+      border-right: 1px solid #e6dfd3;
+      min-width: 0;
+    }
+
+    .sidebar-col {
+      width: 255px;
+      padding: 20px 16px;
+      background-color: #fbf9f5;
+      flex-shrink: 0;
+    }
+
+    /* 記事カード */
+    .entry {
+      margin-bottom: 28px;
+      padding-bottom: 22px;
+      border-bottom: 1px dashed #d6cab8;
+    }
+    .entry:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #7a6d5d;
+      margin-bottom: 4px;
+    }
+
+    .entry-cat {
+      background-color: #efe7d8;
+      color: #6b4e2e;
+      padding: 1px 7px;
+      border-radius: 2px;
+      font-size: 11px;
+    }
+
+    .entry-title {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      font-weight: bold;
+      color: #3f2f21;
+      border-left: 4px solid #b89872;
+      padding-left: 10px;
+    }
+
+    .entry-body p {
+      margin: 0 0 10px 0;
+    }
+    .entry-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* サイドバー部品 */
+    .side-box {
+      margin-bottom: 20px;
+      background-color: #ffffff;
+      border: 1px solid #ded5c5;
+      padding: 12px;
+    }
+
+    .side-heading {
+      font-size: 13px;
+      font-weight: bold;
+      color: #5c4938;
+      border-bottom: 1px solid #d9cebc;
+      padding-bottom: 4px;
+      margin: 0 0 10px 0;
+    }
+
+    .profile-photo {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border: 1px solid #c4b7a3;
+      display: block;
+      margin: 0 auto 8px;
+    }
+
+    .profile-text {
+      font-size: 12px;
+      line-height: 1.65;
+      color: #52473c;
+    }
+
+    .archive-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 12px;
+    }
+
+    .archive-list li {
+      padding: 3px 0;
+      border-bottom: 1px dotted #e6dfd3;
+    }
+
+    /* パスワード付き非公開メモボックス */
+    .lock-box {
+      background-color: #f4f1eb;
+      border: 1px solid #a89b88;
+      padding: 12px;
+    }
+
+    .lock-hint {
+      font-size: 12px;
+      color: #6b3b2a;
+      background-color: #fff8f0;
+      border: 1px dashed #c29b82;
+      padding: 6px 8px;
+      margin: 8px 0 10px;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid #9c8f7d;
+      font-size: 13px;
+      margin-bottom: 8px;
+      background-color: #ffffff;
+    }
+
+    .lock-btn {
+      width: 100%;
+      padding: 7px 10px;
+      background-color: #4a3d31;
+      color: #ffffff;
+      border: none;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .lock-btn:hover {
+      background-color: #2f261e;
+    }
+
+    .lock-error {
+      font-size: 11px;
+      color: #b91c1c;
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    /* 解放される隠し日誌エリア */
+    .secret-diary-section {
+      display: none;
+      margin-bottom: 28px;
+      padding: 20px 22px;
+      background-color: #16090b;
+      border: 2px solid #8c1414;
+      color: #e8d8d8;
+      box-shadow: 0 0 22px rgba(140, 20, 20, 0.35);
+      animation: revealDiary 0.8s ease forwards;
+    }
+
+    .secret-diary-section.unlocked {
+      display: block;
+    }
+
+    @keyframes revealDiary {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .secret-header {
+      border-bottom: 1px solid #7a1c1c;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .secret-header h2 {
+      margin: 0;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "SimSun", serif;
+      font-size: 18px;
+      color: #ff4d4d;
+      letter-spacing: 0.08em;
+    }
+
+    .secret-header p {
+      margin: 4px 0 0;
+      font-size: 11px;
+      color: #b58989;
+    }
+
+    .secret-entry {
+      margin-bottom: 18px;
+      padding: 13px 15px;
+      background-color: #200d10;
+      border-left: 3px solid #a81c1c;
+      font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .secret-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .secret-date {
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      color: #e07070;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .secret-memo-note {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 10px;
+      background-color: #330c10;
+      border: 1px dashed #cc3333;
+      color: #ffcccc;
+      font-family: "MS PGothic", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    /* パスワード解除後のページ暗転演出 */
+    body.unlocked-mode {
+      background-color: #120c0d;
+      background-image: none;
+    }
+    body.unlocked-mode .blog-container {
+      background-color: rgba(28, 23, 24, 0.94);
+      border-color: #542225;
+      color: #d6caca;
+    }
+    body.unlocked-mode .blog-header {
+      background: rgba(43, 13, 16, 0.95);
+      border-bottom-color: #8c1414;
+    }
+    body.unlocked-mode .toolbar,
+    body.unlocked-mode .sidebar-col {
+      background-color: rgba(23, 18, 19, 0.92);
+      border-color: #3d2426;
+      color: #c2b2b2;
+    }
+    body.unlocked-mode .side-box,
+    body.unlocked-mode .lock-box {
+      background-color: rgba(34, 25, 26, 0.92);
+      border-color: #4f2c2f;
+      color: #d6caca;
+    }
+    body.unlocked-mode .side-heading,
+    body.unlocked-mode .entry-title {
+      color: #e8c5c5;
+      border-color: #7a282c;
+    }
+    body.unlocked-mode .profile-text,
+    body.unlocked-mode .entry-meta {
+      color: #a89595;
+    }
+    body.unlocked-mode .entry {
+      border-bottom-color: #3d2426;
+    }
+    body.unlocked-mode .entry-cat {
+      background-color: #381c1f;
+      color: #e6b3b3;
+    }
+    body.unlocked-mode .filter-btn {
+      background-color: #261a1c;
+      border-color: #5c3236;
+      color: #d6caca;
+    }
+    body.unlocked-mode .filter-btn.active {
+      background-color: #8c1414;
+      border-color: #b31b1b;
+    }
+
+    /* 怪異演出中はコンテナ背景を少し透かして背後の文字が滲み見えるようにする */
+    body.haunted-bg {
+      background-color: #090203;
+    }
+    body.haunted-bg .blog-container {
+      background-color: rgba(24, 15, 17, 0.85);
+    }
+
+    .blog-footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 11px;
+      color: #8c7f70;
+      border-top: 1px solid #e6dfd3;
+    }
+
+    @media (max-width: 720px) {
+      .blog-header {
+        padding: 24px 20px 18px;
+      }
+      .blog-layout {
+        flex-direction: column;
+      }
+      .entries-col {
+        border-right: none;
+        border-bottom: 1px solid #e6dfd3;
+        width: 100%;
+      }
+      .sidebar-col {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 50秒経過後にじわじわ文字で埋まる背景レイヤー -->
+<div id="regret-bg" aria-hidden="true"></div>
+
+<div class="blog-container">
+  <header class="blog-header">
+    <h1 class="blog-title"
+        data-ja="恒一の制作日誌 〜テレビの向こう側と我が家の記録〜"
+        data-zh="恒一的制作日志 ～电视的另一端与我家的记录～">
+      恒一の制作日誌 〜テレビの向こう側と我が家の記録〜
+    </h1>
+    <p class="blog-desc"
+       data-ja="ローカル局ディレクター兼造形屋・佐久間恒一の雑記帳。仕事のこととか家のこととか。"
+       data-zh="地方台导演兼造型师・佐久间恒一的随笔杂记。聊聊工作和家里的琐事。">
+      ローカル局ディレクター兼造形屋・佐久間恒一の雑記帳。仕事のこととか家のこととか。
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-group">
+      <button type="button" class="filter-btn active" onclick="filterEntries('all', this)"
+              data-ja="すべての記事（12）" data-zh="全部日志（12）">すべての記事（12）</button>
+      <button type="button" class="filter-btn" onclick="filterEntries('kids', this)"
+              data-ja="子供番組（2001〜2003）" data-zh="儿童节目（2001〜2003）">子供番組（2001〜2003）</button>
+      <button type="button" class="filter-btn" onclick="filterEntries('variety', this)"
+              data-ja="バラエティー・家族（1999〜2000）" data-zh="综艺与家庭（1999〜2000）">バラエティー・家族（1999〜2000）</button>
+    </div>
+    <button type="button" class="filter-btn" id="sort-btn" onclick="toggleSort()">並び順：新しい順</button>
+  </div>
+
+  <div class="blog-layout">
+    <!-- 左：メイン記事カラム -->
+    <main class="entries-col">
+
+      <!-- 鍵解除後に現れる8編の隠し日誌 -->
+      <section class="secret-diary-section" id="secret-diary">
+        <div class="secret-header">
+          <h2 data-ja="【下書き・非公開メモ】ロック解除済（全8件）"
+              data-zh="【草稿・私密备忘录】已解锁（共8篇）">
+            【下書き・非公開メモ】ロック解除済（全8件）
+          </h2>
+          <p data-ja="パスワード認証：20001104 ／ 公開設定：自分のみ"
+             data-zh="密码验证：20001104 ／ 公开权限：仅自己可见">
+            パスワード認証：20001104 ／ 公開設定：自分のみ
+          </p>
+        </div>
+
+        <div data-lang="ja">
+          <article class="secret-entry">
+            <div class="secret-date">2000/11/10 02:14</div>
+            最愛の娘と妻が死んだ。なんで俺だけ無傷なんだよ。俺が死ねばよかったんだ。<br>
+            葬式が終わってから家の中が静かすぎて狂いそうだ。前の晩に徹夜してフラフラだったのに、どうしてあの朝ハンドルを握ったんだ。悦子は助手席で即死、亜紀はお腹から血が止まらないのに「A型のRhマイナスなんて珍しい血はすぐには揃わない」って医者に言われて、処置室のカーテンの向こうでどんどん冷たくなっていった。<br>
+            「お父さん、紅葉楽しみだね」って笑ってた顔が頭から離れない。俺が二人の命を奪ったんだ。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2000/11/24 23:48</div>
+            偶然なのか、首のむち打ちを診てもらいに通ってた病院の待合室で、喪服みたいな黒い服を着たおばあさんから『あの教団』の話を聞いた。<br>
+            昔からの秘儀を使えば、死んだ人間をもう一度生き返らせられるらしい。普段の俺なら「怪しい新興宗教の詐欺だ」って鼻で笑ってたはずだ。でも今の俺にはもうそれしか縋るものがなかった。家に戻ってすぐパソコンを開いて、検索サイトに思いつく言葉を片っ端から打ち込んだけど、表のネットには何一つ出てこなかった。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2000/12/08 01:32</div>
+            何日も徹夜で過去の書き込みを漁り続けて、ようやく地元の掲示板『さいたま街角BBS』の奥の方で、あの教団の書き込みとホームページのリンクを見つけた。<br>
+            手が震えてマウスがうまく動かなかった。ページの隅から隅まで何度も読み返した。本当に復活の方法があったんだ。でたらめなんかじゃない、ちゃんと手順がある。<br>
+            <span class="secret-memo-note">※忘れそうだからメモ：さいたま街角BBS ID「<strong>saki</strong>」／ パスワードはいつも通り「<strong>あの日</strong>」</span>
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2001/01/15 03:05</div>
+            案内の通りに連絡を取って、最近ついに教団の集会に参加した。<br>
+            古い民家の奥で線香の煙が立ち込める中、そこには俺と同じように「事故で亡くした幼い娘を生き返らせたい」っていう夫婦がいた。話を聞くと、あいつらはすでに教えに従って着々と準備を進めていて、必要な『生贄』も順調に集まりつつあるらしい。<br>
+            まともな人間がやることじゃないのは分かってる。でも、もう一度あの子の温かい手に触れられるなら、俺は地獄に落ちても構わない。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2001/02/20 00:51</div>
+            復活は本当だった。間違いなく、この目で見たんだ。<br>
+            今日の集会に、この前会ったあの夫婦の旦那の方が来てた。奥さんの方は姿を見せてなかったけど、旦那の隣には、確かに数ヶ月前に死んだはずの娘が立ってたんだ。少しぼんやりした目をしてたけど、確かに息をして、父親の手を握ってた。<br>
+            ただ、教団の人の話では「魂が定着しやすい子供しか復活させることはできない」らしい。悦子を戻すことは無理だ……それでもいい。せめて「亜紀」だけは、絶対にこの手に取り戻す。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2001/03/05 04:10</div>
+            『生贄』が必要だ。亜紀が再びこの世に蘇るための生贄が……。<br>
+            でも俺にはあの夫婦みたいなツテも人脈もない。どうやって条件に合う子供を誰にも怪しまれずに集めればいいのか、何日も頭を抱えてた。<br>
+            そんなとき、ふと亜紀の机の上に置きっぱなしだった茶色いクマのぬいぐるみと目が合って、一個いい案を思いついた。俺はテレビ番組のプロデューサーじゃないか。深夜の子供番組を企画して、着ぐるみのクマを入り口にすれば、子供たちのほうからスタジオへやって来る。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2003/08/10 22:19</div>
+            番組を始めてから2年以上かかったけど、『生贄』集めは思ったよりずっと順調だった。<br>
+            深夜の子供番組なんて誰も本気で疑わないし、放送記録の機材トラブルに見せかければ足もつかない。今日ようやく、儀式に必要な最後のピースが揃った。<br>
+            もう少しだ。もう少しであの子が蘇る。あと少しで、また亜紀に会える。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2003/12/28 03:44</div>
+            儀式は失敗した。<br>
+            俺は教典に書かれてた手順通りにやったはずだ。集めたものも、唱えた唄も、約束の言葉も、一つも間違えてない。なのに、約束の日を過ぎても亜紀は帰ってこない。<br>
+            なぜだ？ あの男は娘を連れて帰れたのに、どうして俺の亜紀だけは目を覚まさないんだよ。俺は一体、何のために5人もの子供を……。
+          </article>
+        </div>
+
+        <div data-lang="zh">
+          <article class="secret-entry">
+            <div class="secret-date">2000/11/10 02:14</div>
+            我最爱的女儿和妻子死了。为什么只有我一个人毫发无损？该死的人是我才对。<br>
+            葬礼结束后，家里安静得快要把我逼疯了。前一天晚上熬了通宵，头晕眼花的，那天早上为什么我要逞强去开车？悦子坐在副驾驶当场毙命，亚纪腹部血流不止，医生却说“Rh阴性血太罕见了，一时半会儿找不到”，她就在处置室的帘子后面一点点变冷。<br>
+            她笑着说“爸爸，好期待去看红叶啊”的那张脸一直在我脑海里挥之不去。是我亲手夺走了她们母女俩的命。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2000/11/24 23:48</div>
+            不知是不是巧合，我去医院复查的时候，在候诊室里听一个穿着像丧服一样黑衣服的老奶奶提起了“那个教团”。<br>
+            听说只要用自古流传下来的秘仪，就能让死去的人重新活过来。换作平时的我，肯定会嗤之以鼻，骂一句“骗人的邪教”。可现在的我，已经没有别的稻草可以抓了。回到家我立刻打开电脑，把能想到的词全输进搜索网站里，但表层网络上什么都搜不到。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2000/12/08 01:32</div>
+            连续熬了好几个通宵翻遍了以前的旧帖子，终于在本地论坛“埼玉街头BBS”的深处找到了那个教团的留言和主页链接。<br>
+            手抖得连鼠标都握不稳。我把网页从头到尾反反复复读了无数遍。真的有让人复活的方法。不是胡说八道，是有具体步骤的。<br>
+            <span class="secret-memo-note">※怕忘记记下来：埼玉街头BBS ID“<strong>saki</strong>”／ 密码和平常一样是“<strong>那一天</strong>”（20001104）</span>
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2001/01/15 03:05</div>
+            按指引联系上之后，最近我终于参加了教团的集会。<br>
+            在老旧民宅深处缭绕的线香烟雾里，我见到了一对和我一样“想让在事故中死去的年幼女儿复活”的夫妻。聊过才知道，他们已经照着教义稳步准备了，需要的“祭品”也正在顺利凑齐。<br>
+            我知道这不是正常人该干的事。但只要能再一次触碰到那孩子温暖的小手，就算下地狱我也认了。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2001/02/20 00:51</div>
+            复活是真的。毫无疑问，我亲眼看见了。<br>
+            今天的集会上，上次见过的那对夫妻里的丈夫来了。妻子虽然没露面，但丈夫身旁，确确实实站着几个月前本该已经死去的女儿。虽然眼神还有点迷茫，但她确实在呼吸，还紧紧牵着父亲的手。<br>
+            只是据教团的人说，“只有灵魂容易定型的孩子才能复活”。悦子是没办法回来了……就算这样也好。至少“亚纪”，我一定要亲手把她带回来。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2001/03/05 04:10</div>
+            我需要“祭品”。能让亚纪重新降临到这个世上的祭品……<br>
+            可我没有那对夫妻那样的门路和人脉。到底该怎么在不引起任何人怀疑的情况下凑齐符合条件的孩子，我抱头苦想了好几天。<br>
+            就在这时，我无意间对上了亚纪书桌上一直放着的那只棕色小熊玩偶的眼睛，突然想到了一个好主意。我不就是电视节目制片人吗？只要企划一档深夜儿童节目，用小熊人偶服当诱饵，孩子们就会自己主动来到演播室。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2003/08/10 22:19</div>
+            虽然从节目开播到现在花了两年多，但收集“祭品”比想象中顺利得多。<br>
+            根本不会有人认真怀疑一档深夜儿童节目，只要伪装成播出记录的设备故障，也不会留下任何马脚。今天，仪式所需的最后一块拼图终于找到了。<br>
+            快了。再过不久那孩子就能苏醒了。再过不久，就能再次见到亚纪了。
+          </article>
+
+          <article class="secret-entry">
+            <div class="secret-date">2003/12/28 03:44</div>
+            仪式失败了。<br>
+            我明明完全照着教典上写的步骤做的。收集的东西、念诵的歌谣、约定的话语，没有一处出错。可为什么过了约定之日，亚纪还是没有回来？<br>
+            为什么？那个男人都能把女儿带回家，为什么唯独我的亚纪就是醒不过来？那我究竟是为了什么才对五个孩子下了手……。
+          </article>
+        </div>
+      </section>
+
+      <!-- 通常記事一覧（JSで描画・フィルタリング） -->
+      <div id="entries-list"></div>
+    </main>
+
+    <!-- 右：サイドバー -->
+    <aside class="sidebar-col">
+      <div class="side-box">
+        <h3 class="side-heading" data-ja="管理人プロフィール" data-zh="博主简介">管理人プロフィール</h3>
+        <img src="sakuma_kouichi.jpg" alt="佐久間恒一" class="profile-photo" onerror="this.style.display='none'">
+        <div class="profile-text" data-lang="ja">
+          <strong>佐久間 恒一（さくま こういち）</strong><br>
+          テレビ武州で深夜番組の制作とか着ぐるみ造形をやってます。さいたま市在住。<br>
+          趣味は廃墟めぐりと古本屋漁り。最近は娘の工作に付き合わされるのが日課。
+        </div>
+        <div class="profile-text" data-lang="zh">
+          <strong>佐久间 恒一（Sakuma Kouichi）</strong><br>
+          在武州电视台负责深夜节目制作以及人偶服造型设计，现居埼玉市。<br>
+          爱好是探访废墟和淘旧书店。最近每天的必修课是陪女儿一起做手工。
+        </div>
+      </div>
+
+      <!-- パスワードロック領域 -->
+      <div class="side-box lock-box">
+        <h3 class="side-heading" data-ja="🔒 非公開メモ（鍵付き）" data-zh="🔒 私密备忘录（已加密）">🔒 非公開メモ（鍵付き）</h3>
+        <div style="font-size:12px; color:#52473c;"
+             data-ja="管理者用の下書き・非公開日誌です。読むにはパスワードを入れてください。"
+             data-zh="管理员专用的草稿与私密日志。阅读请输入密码。">
+          管理者用の下書き・非公開日誌です。読むにはパスワードを入れてください。
+        </div>
+        <div class="lock-hint"
+             data-ja="パスワードのヒント：<strong>「あの日」</strong>"
+             data-zh="密码提示：<strong>“那一天”</strong>"
+             data-html="true">
+          パスワードのヒント：<strong>「あの日」</strong>
+        </div>
+        <input type="password" id="lock-password" class="lock-input"
+               data-placeholder-ja="半角数字8桁を入力"
+               data-placeholder-zh="请输入8位半角数字"
+               placeholder="半角数字8桁を入力"
+               onkeydown="if(event.key==='Enter') unlockDiary();">
+        <button type="button" class="lock-btn" onclick="unlockDiary()"
+                data-ja="ロックを解除する" data-zh="解除锁定">ロックを解除する</button>
+        <div class="lock-error" id="lock-error"></div>
+      </div>
+
+      <div class="side-box">
+        <h3 class="side-heading" data-ja="過去ログ（月別）" data-zh="往期归档（按月）">過去ログ（月別）</h3>
+        <ul class="archive-list">
+          <li data-ja="2003年09月 (1)" data-zh="2003年09月 (1)">2003年09月 (1)</li>
+          <li data-ja="2003年02月 (1)" data-zh="2003年02月 (1)">2003年02月 (1)</li>
+          <li data-ja="2002年08月 (1)" data-zh="2002年08月 (1)">2002年08月 (1)</li>
+          <li data-ja="2002年05月 (1)" data-zh="2002年05月 (1)">2002年05月 (1)</li>
+          <li data-ja="2001年04月 (2)" data-zh="2001年04月 (2)">2001年04月 (2)</li>
+          <li data-ja="2000年11月 (1)" data-zh="2000年11月 (1)">2000年11月 (1)</li>
+          <li data-ja="2000年10月 (2)" data-zh="2000年10月 (2)">2000年10月 (2)</li>
+          <li data-ja="2000年07月 (1)" data-zh="2000年07月 (1)">2000年07月 (1)</li>
+          <li data-ja="2000年04月 (1)" data-zh="2000年04月 (1)">2000年04月 (1)</li>
+          <li data-ja="1999年11月 (1)" data-zh="1999年11月 (1)">1999年11月 (1)</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="blog-footer">
+    Copyright (C) 1999-2003 Sakuma Kouichi's Personal Diary. All Rights Reserved.
+  </footer>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+  const publicEntries = [
+    {
+      date: "2003/09/27",
+      category: "kids",
+      categoryLabel: "クマのサキちゃん",
+      categoryLabelZh: "小熊纱纪",
+      title: "『クマのサキちゃんとゆめの森』最終回が終わりました",
+      titleZh: "《小熊纱纪与梦幻之森》最终回顺利播完啦",
+      paragraphs: [
+        "昨夜のオンエアをもって、約2年半続いた『クマのサキちゃんとゆめの森』が無事に最終回を迎えました。",
+        "深夜25時半っていうだいぶ遅い時間帯の番組でしたが、スタジオに遊びに来てくれた子たちや、毎週はがきやメールをくれたお母さん方、それに少ない予算の中で文句も言わず付き合ってくれたテレビ武州の技術スタッフには本当に感謝してます。",
+        "手作りしたサキちゃんの着ぐるみも、長い収録でだいぶくたびれてきましたが、今は工房の片隅でゆっくり休ませてます。俺自身もしばらくは現場を離れて、少し休養を取ろうと思います。"
+      ],
+      paragraphsZh: [
+        "随着昨晚的播出，持续了大约两年半的《小熊纱纪与梦幻之森》顺利迎来了最终回。",
+        "虽然这是档深夜25点半播出的冷门时段节目，但真的非常感谢来到演播室游玩的小朋友们、每周寄来明信片和邮件的各位妈妈，还有在有限预算下毫无怨言配合至今的武州电视台技术团队。",
+        "亲手缝制的小熊纱纪人偶服经历了漫长的录制也已经相当陈旧了，现在正让它在工坊角落里好好休息。我自己也打算暂时离开一线，稍作休整。"
+      ]
+    },
+    {
+      date: "2003/02/14",
+      category: "kids",
+      categoryLabel: "クマのサキちゃん",
+      categoryLabelZh: "小熊纱纪",
+      title: "放送100回突破と、深夜の編集室",
+      titleZh: "播出突破100期，与深夜的剪辑室",
+      paragraphs: [
+        "気づいたら『ゆめの森』も放送100回を超えてました。最初は半年くらいで終わるかなと思ってたので、我ながらよく続いてるなあと感心してます。",
+        "ただ、最近また深夜の編集作業が多くて、気がつくとスタジオのソファで朝を迎えてることが増えました。自販機の缶コーヒーばっかり飲んでるので、そろそろ胃薬が手放せない年齢になってきたみたいです。"
+      ],
+      paragraphsZh: [
+        "不知不觉间，《梦幻之森》也已经播出超过100期了。起初我还以为大概半年就会结束，连我自己都佩服居然坚持了这么久。",
+        "不过最近深夜剪辑工作又多了起来，一不留神在演播室沙发上迎来天亮的次数越来越频繁。整天只喝自动售货机的罐装咖啡，看来也快到离不开胃药的年纪了。"
+      ]
+    },
+    {
+      date: "2002/08/24",
+      category: "kids",
+      categoryLabel: "クマのサキちゃん",
+      categoryLabelZh: "小熊纱纪",
+      title: "夏場の着ぐるみはサウナ状態",
+      titleZh: "夏天穿人偶服简直像蒸桑拿",
+      paragraphs: [
+        "8月も後半ですが、スタジオの照明の下で着ぐるみを着て動くと、5分で汗だくになります。中のウレタンが熱を吸うので、まさに移動式サウナ状態。",
+        "それでもカメラが回って「サキちゃーん！」って呼ばれると、不思議と体が動いちゃうんですよね。来週は夏休み最後の工作回、画用紙とモールで森の動物を作る予定です。"
+      ],
+      paragraphsZh: [
+        "虽然已经到了8月下旬，但在演播室灯光下穿着人偶服活动，不到5分钟就会浑身湿透。里面的海绵特别吸热，简直就是移动桑拿房。",
+        "即便如此，只要摄像机一转动、听到有人喊“小熊纱纪——！”，身体就会不可思议地跟着动起来。下周是暑假最后一期手工环节，打算用画纸和扭扭棒做森林小动物。"
+      ]
+    },
+    {
+      date: "2002/05/18",
+      category: "kids",
+      categoryLabel: "クマのサキちゃん",
+      categoryLabelZh: "小熊纱纪",
+      title: "着ぐるみのほつれ直し",
+      titleZh: "缝补人偶服开线的地方",
+      paragraphs: [
+        "今日は収録の合間に、サキちゃんの着ぐるみの腕と耳のほつれを太い針と糸でチクチク縫い直しました。収録中に子供たちが思いきり抱きついてくれるので、どうしても脇の下とか縫い目が傷みやすいんですよね。",
+        "最初は大きな着ぐるみを前に固まってた子も、一緒に手遊び歌を歌ってるうちにすぐ打ち解けてくれます。来週の収録も滞りなく進められそうです。"
+      ],
+      paragraphsZh: [
+        "今天趁着录制间隙，用粗针和线一针一线缝补了小熊纱纪人偶服手臂和耳朵开线的地方。录制时孩子们总会用力扑上来抱住它，所以腋下和接缝处特别容易磨损。",
+        "一开始面对大号人偶服还有些拘谨的孩子，只要一起唱起手指谣，很快就会敞开心扉。下周的录制应该也能顺利进行。"
+      ]
+    },
+    {
+      date: "2001/04/12",
+      category: "kids",
+      categoryLabel: "クマのサキちゃん",
+      categoryLabelZh: "小熊纱纪",
+      title: "初回放送なんとか終了！",
+      titleZh: "首播总算顺利结束！",
+      paragraphs: [
+        "新番組『クマのサキちゃんとゆめの森』、なんとか初回のオンエアが終わりました。深夜25時30分なのでリアルタイムで観てる子はほとんどいないと思いますが、ビデオに録画して朝ご飯のときに観てくださったご家庭もあるみたいです。",
+        "番組の公式ホームページとおたより掲示板も自分で作りました。HTMLを手打ちするのは久しぶりなので、表示が崩れてたらご愛嬌ということで。"
+      ],
+      paragraphsZh: [
+        "新节目《小熊纱纪与梦幻之森》的首期播出总算顺利完成了。因为是深夜25点半，实时收看的孩子估计没几个，不过好像也有家庭录进录像带、在吃早饭时陪孩子一起看了。",
+        "节目的官方网站和来信留言板也是我自己做的。很久没手写HTML代码了，要是排版哪儿有点走样，还请大家多多包涵。"
+      ]
+    },
+    {
+      date: "2001/04/02",
+      category: "kids",
+      categoryLabel: "クマのサキちゃん",
+      categoryLabelZh: "小熊纱纪",
+      title: "お久しぶりです。新しい番組を始めます",
+      titleZh: "好久不见，我要开始制作一档新节目了",
+      paragraphs: [
+        "ずいぶん長いあいだ更新が止まってしまって、心配してメールをくれた方々には本当に申し訳ありませんでした。",
+        "この春から、長年担当してた心霊バラエティー枠を離れて、テレビ武州で新しい子供向け番組『クマのサキちゃんとゆめの森』を立ち上げることになりました。",
+        "メインキャラクターのクマの着ぐるみも、自宅の工房で一から手作りしました。今週金曜から放送開始です。気持ちを切り替えて、また一から仕事に向き合っていこうと思います。"
+      ],
+      paragraphsZh: [
+        "停更了这么长一段时间，让不少担心我而发来邮件的朋友牵挂了，真的很抱歉。",
+        "从今年春天起，我离开了负责多年的灵异综艺档，决定在武州电视台创办一档全新的儿童节目《小熊纱纪与梦幻之森》。",
+        "主角小熊的人偶服也是我在自家工坊里从零开始亲手缝制的。本周五就要正式开播了，我想调整好心情，重新脚踏实地投入工作。"
+      ]
+    },
+    {
+      date: "2000/11/03",
+      category: "variety",
+      categoryLabel: "家族・日常",
+      categoryLabelZh: "家庭・日常",
+      title: "徹夜明け、明日はいよいよ家族旅行！",
+      titleZh: "通宵加班结束，明天终于要去全家旅行了！",
+      paragraphs: [
+        "『真夜中の怪異ファイル』の秋の特番編集がギリギリまで長引き、今日も結局局の編集室で徹夜してしまった。熱い缶コーヒーを何本も空けて頭はちょっとボーッとしてるけど、なんとかテープの納品は完了！",
+        "でも、明日（11月4日）はわざわざ有休を取って、悦子と亜紀を連れて秩父へ一泊の家族旅行に行くと約束してるんだ。亜紀が「お父さんの運転で真っ赤な紅葉を見に行きたい！」って先月からカレンダーに丸をつけて楽しみにしてたからね。",
+        "帰って少し仮眠を取ったら、明日の朝一番で出発しよう。戻ってきたら、また旅行の写真をここにアップします。"
+      ],
+      paragraphsZh: [
+        "《午夜怪异档案》秋季特别篇的剪辑一直拖到最后关头，今天结果又在台里的剪辑室熬了个通宵。连喝了好几罐热咖啡，脑袋还有点昏沉沉的，不过总算是把母带按时交差了！",
+        "不过，明天（11月4日）我特意请了年假，早就和悦子还有亚纪约定好去秩父进行两天一夜的全家旅行。亚纪从上个月起就在日历上画了圈，天天盼着“想坐爸爸开的车去看火红的枫叶！”呢。",
+        "回家稍微补个觉，明天一大早就出发吧。等回来之后，再把旅行照片传到这里来。"
+      ]
+    },
+    {
+      date: "2000/10/25",
+      category: "variety",
+      categoryLabel: "家族・日常",
+      categoryLabelZh: "家庭・日常",
+      title: "娘からの手厳しい一言",
+      titleZh: "来自女儿的犀利吐槽",
+      paragraphs: [
+        "昨夜久しぶりに日付が変わる前に帰宅したら、まだ起きてた亜紀に開口一番「お父さん、タバコとコーヒーの匂いがする！」と鼻をつままれてしまいました。",
+        "編集室にこもりきりだとどうしても本数が増えるんですよね……。悦子にも「旅行の前くらい少し体調を整えてよ」と釘を刺されたので、今週はなるべく早く寝るようにします。"
+      ],
+      paragraphsZh: [
+        "昨晚难得在零点前回到家，还没睡的亚纪一开口就捏着鼻子说：“爸爸身上全都是香烟和咖啡的味道！”",
+        "一闷在剪辑室里抽烟的根数就忍不住往上涨……。连悦子也叮嘱我“旅行前好歹把身体状态调理一下吧”，这周我尽量早点睡觉。"
+      ]
+    },
+    {
+      date: "2000/10/13",
+      category: "variety",
+      categoryLabel: "家族・日常",
+      categoryLabelZh: "家庭・日常",
+      title: "亜紀、7歳の誕生日",
+      titleZh: "亚纪的7岁生日",
+      paragraphs: [
+        "今日は娘の亜紀の7歳の誕生日。普段は編集作業で帰りが遅くなりがちなので、今日ばかりは夕方に仕事を切り上げて、駅前のケーキ屋でイチゴのショートケーキを買って帰りました。",
+        "プレゼントに渡した茶色いクマのぬいぐるみをすごく気に入ってくれて、夕飯のときも寝るときもずっと離さずに抱きしめてます。小学校に上がってから背もずいぶん伸びて、最近は笑ったときの目元が悦子にそっくりになってきました。",
+        "この笑顔を守るためにも、父親としてもっと仕事を頑張らないとな。"
+      ],
+      paragraphsZh: [
+        "今天是女儿亚纪的7岁生日。平时因为剪辑工作总是回家很晚，唯独今天我在傍晚就收了工，在车站前的蛋糕店买了草莓奶油蛋糕带回家。",
+        "送给她的礼物是一只棕色小熊玩偶，她喜欢得不得了，吃晚饭和睡觉时都紧紧抱在怀里不肯撒手。上小学之后个子长高了不少，最近笑起来时的眉眼简直和悦子一模一样。",
+        "为了守护住这份笑容，身为父亲我也得更加努力工作才行啊。"
+      ]
+    },
+    {
+      date: "2000/07/22",
+      category: "variety",
+      categoryLabel: "番組制作",
+      categoryLabelZh: "节目制作",
+      title: "『真夜中の怪異ファイル』夏休みロケの裏話",
+      titleZh: "《午夜怪异档案》暑假外景拍摄幕后",
+      paragraphs: [
+        "昨夜は県北部の旧道沿いにある廃トンネルで心霊バラエティーの深夜ロケ。撮影中にカメラのバッテリーが急に落ちたり、音声に謎の低いノイズが乗ったりして新人のADが真っ青になってましたが、撤収後に機材を点検したら単なるケーブルの接触不良でした。",
+        "うちは低予算のローカル局なので、派手なCGや特殊効果は使えません。そのぶん古い郷土資料を図書館でめくったり、地元の古老に昔ながらの怪談や民間伝承を聞き歩いたりするのが一番面白いんです。来週の放送もお楽しみに。"
+      ],
+      paragraphsZh: [
+        "昨晚在县北部旧公路沿线的废弃隧道进行了灵异综艺深夜外景拍摄。拍摄中途摄像机电池突然掉电，音轨里还录进了莫名其妙的低频杂音，把新人助理导演吓得脸色铁青，结果收工检查设备时发现只是连接线接触不良。",
+        "我们是低预算的地方电视台，用不起华丽的CG特效。正因如此，去图书馆翻阅古老的乡土资料、走访当地老人打听传统怪谈和民间传说反而最有意思。敬请期待下周的播出。"
+      ]
+    },
+    {
+      date: "2000/04/09",
+      category: "variety",
+      categoryLabel: "家族・日常",
+      categoryLabelZh: "家庭・日常",
+      title: "桜木小学校の入学式",
+      titleZh: "樱木小学的开学典礼",
+      paragraphs: [
+        "今週は亜紀の小学校の入学式でした。ブカブカの赤いランドセルを背負って校門の前でピースする姿を見て、悦子と二人でなんだか感慨深くなってしまいました。",
+        "家から学校まで歩いて15分ほどですが、初日は心配で途中までこっそり後ろをついて行ったのは内緒です。"
+      ],
+      paragraphsZh: [
+        "这周是亚纪的小学开学典礼。看着她背着还有些宽大的红色双肩书包在校门前比剪刀手的样子，我和悦子心里都百感交集。",
+        "从家走到学校大概15分钟，第一天因为不放心，我偷偷跟在后面送了一半路程，这件事可要保密。"
+      ]
+    },
+    {
+      date: "1999/11/08",
+      category: "variety",
+      categoryLabel: "番組制作",
+      categoryLabelZh: "节目制作",
+      title: "新聞の取材と個人ブログ開設",
+      titleZh: "接受报纸采访与开通个人博客",
+      paragraphs: [
+        "先月、埼玉中央日報さんの「地元テレビ人列伝」というコーナーで取材していただきました。記事が出たおかげか、この個人ブログにも少しずつアクセスが増えてるみたいです。",
+        "バラエティー番組『真夜中の怪異ファイル』の制作裏話はもちろん、妻や娘との他愛ない日常も気ままに残していくつもりですので、暇つぶしに覗いてやってください。"
+      ],
+      paragraphsZh: [
+        "上个月承蒙《埼玉中央日报》“本地电视人列传”栏目组前来采访。多亏了报道刊出，这个个人博客的访问量似乎也在一点点增加。",
+        "这里不仅会写综艺节目《午夜怪异档案》的制作幕后，也会随手记录我和妻子、女儿之间平淡琐碎的日常，大家闲来无事时欢迎常来看看。"
+      ]
+    }
+  ];
+
+  let currentFilter = 'all';
+  let sortDesc = true;
+  let hauntTimerStarted = false;
+  let hauntActive = false;
+
+  function getLang() {
+    return window.ArgI18n ? window.ArgI18n.getLang() : "ja";
+  }
+
+  function updateSortButtonText() {
+    const lang = getLang();
+    const btn = document.getElementById('sort-btn');
+    if (lang === "zh") {
+      btn.textContent = sortDesc ? "排序：从新到旧" : "排序：从旧到新";
+    } else {
+      btn.textContent = sortDesc ? "並び順：新しい順" : "並び順：古い順";
+    }
+  }
+
+  function renderEntries() {
+    const lang = getLang();
+    const container = document.getElementById('entries-list');
+    let filtered = publicEntries.filter(function(item) {
+      if (currentFilter === 'all') return true;
+      return item.category === currentFilter;
+    });
+
+    filtered.sort(function(a, b) {
+      return sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date);
+    });
+
+    container.innerHTML = "";
+    filtered.forEach(function(item) {
+      const article = document.createElement('article');
+      article.className = 'entry';
+
+      const catText = lang === "zh" ? (item.categoryLabelZh || item.categoryLabel) : item.categoryLabel;
+      const titleText = lang === "zh" ? (item.titleZh || item.title) : item.title;
+      const paraList = lang === "zh" ? (item.paragraphsZh || item.paragraphs) : item.paragraphs;
+
+      const bodyHtml = paraList.map(function(p) {
+        return '<p>' + p + '</p>';
+      }).join('');
+
+      article.innerHTML =
+        '<div class="entry-meta">' +
+          '<span>' + item.date + '</span>' +
+          '<span class="entry-cat">' + catText + '</span>' +
+        '</div>' +
+        '<h2 class="entry-title">' + titleText + '</h2>' +
+        '<div class="entry-body">' + bodyHtml + '</div>';
+
+      container.appendChild(article);
+    });
+    updateSortButtonText();
+  }
+
+  function filterEntries(cat, btnEl) {
+    currentFilter = cat;
+    const btns = document.querySelectorAll('.filter-group .filter-btn');
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].classList.remove('active');
+    }
+    if (btnEl) btnEl.classList.add('active');
+    renderEntries();
+  }
+
+  function toggleSort() {
+    sortDesc = !sortDesc;
+    renderEntries();
+  }
+
+  function getRegretPhrases() {
+    if (getLang() === "zh") {
+      return [
+        "都是我的错",
+        "亚纪",
+        "是我害死了她",
+        "对不起",
+        "把亚纪还给我",
+        "都是我的错",
+        "亚纪",
+        "为什么还不醒过来"
+      ];
+    }
+    return [
+      "俺のせいだ",
+      "亜紀ちゃん",
+      "俺が殺した",
+      "ごめんなさい",
+      "亜紀、返して",
+      "俺のせいだ",
+      "亜紀ちゃん",
+      "なんで目を覚まさない"
+    ];
+  }
+
+  function refreshCreepingBackgroundText() {
+    if (!hauntActive) return;
+    const bgEl = document.getElementById('regret-bg');
+    const phrases = getRegretPhrases();
+    const spans = bgEl.querySelectorAll('.regret-word');
+    spans.forEach(function(span) {
+      const idx = Number(span.dataset.phraseIdx || 0);
+      span.textContent = phrases[idx % phrases.length];
+    });
+  }
+
+  // 50秒後に背景を「俺のせいだ」「亜紀ちゃん」などの文字で少しずつ埋めていく演出
+  function startCreepingRegretBackground() {
+    hauntActive = true;
+    const bgEl = document.getElementById('regret-bg');
+    document.body.classList.add('haunted-bg');
+
+    const phrases = getRegretPhrases();
+    const totalSpans = 340;
+    const spans = [];
+
+    for (let i = 0; i < totalSpans; i++) {
+      const span = document.createElement('span');
+      span.className = 'regret-word' + (i % 5 === 0 ? ' strong' : '');
+      span.dataset.phraseIdx = String(i % phrases.length);
+      span.textContent = phrases[i % phrases.length];
+      bgEl.appendChild(span);
+      spans.push(span);
+    }
+
+    const shuffled = spans.slice().sort(function() {
+      return Math.random() - 0.5;
+    });
+
+    let index = 0;
+    const revealInterval = setInterval(function() {
+      for (let k = 0; k < 4; k++) {
+        if (index < shuffled.length) {
+          shuffled[index].classList.add('visible');
+          index++;
+        }
+      }
+      if (index >= shuffled.length) {
+        clearInterval(revealInterval);
+      }
+    }, 450);
+  }
+
+  // パスワード解除処理（20001104）
+  function unlockDiary() {
+    const lang = getLang();
+    const inputEl = document.getElementById('lock-password');
+    const errorEl = document.getElementById('lock-error');
+    const secretEl = document.getElementById('secret-diary');
+
+    const normalized = String(inputEl.value || "")
+      .replace(/[０-９]/g, function(s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      })
+      .replace(/[^0-9]/g, "");
+
+    if (normalized === "20001104") {
+      errorEl.textContent = "";
+      document.body.classList.add('unlocked-mode');
+      secretEl.classList.add('unlocked');
+      secretEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      if (!hauntTimerStarted) {
+        hauntTimerStarted = true;
+        setTimeout(startCreepingRegretBackground, 50000);
+      }
+    } else {
+      errorEl.textContent = lang === "zh"
+        ? "密码错误。（提示：请输入代表“那一天”的8位数字）"
+        : "パスワードが違います。（ヒント：「あの日」を8桁の数字で入力）";
+    }
+  }
+
+  if (window.ArgI18n) {
+    window.ArgI18n.onLangChange(function() {
+      renderEntries();
+      refreshCreepingBackgroundText();
+      const errEl = document.getElementById('lock-error');
+      if (errEl && errEl.textContent) {
+        errEl.textContent = getLang() === "zh"
+          ? "密码错误。（提示：请输入代表“那一天”的8位数字）"
+          : "パスワードが違います。（ヒント：「あの日」を8桁の数字で入力）";
+      }
+    });
+  }
+
+  renderEntries();
+</script>
+
+</body>
+</html>
